@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MELIUS · Rastreamento Inteligente da Umidade do Minério</title>
+<style>
+:root{--navy:#0b2447;--navy2:#13335f;--black:#07090d;--ink:#101828;--sil:#c5ccd6;--gry:#6b7686;--line:#e1e5eb;--bg:#eef1f5;--ok:#3b6f96;--at:#a58f55;--cr:#8c3a3a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:14px/1.45 "Inter",-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+aside{width:236px;background:linear-gradient(180deg,var(--black),#0a1730);color:#dfe5ee;display:flex;flex-direction:column;flex:none;height:100vh;position:sticky;top:0}
+.brand{padding:22px 20px 18px;border-bottom:1px solid #1d2a40}.brand b{font-size:21px;letter-spacing:.28em;color:#fff}.brand small{display:block;color:var(--sil);font-size:10.5px;letter-spacing:.08em;margin-top:4px;text-transform:uppercase}
+nav{padding:12px 10px;flex:1;overflow:auto}nav button{all:unset;box-sizing:border-box;display:flex;gap:11px;align-items:center;width:100%;padding:10px 12px;border-radius:8px;color:#b9c3d1;cursor:pointer;margin-bottom:2px}
+nav button:hover{background:#12213b;color:#fff}nav button.on{background:var(--navy2);color:#fff;box-shadow:inset 3px 0 0 var(--sil)}nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav .badge{margin-left:auto;background:#2a3b57;color:#fff;border-radius:10px;font-size:11px;padding:0 7px}
+.side-f{padding:14px 18px;border-top:1px solid #1d2a40;font-size:11px;color:#8d99ab}.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fa6c4;margin-right:6px;animation:p 2s infinite}@keyframes p{50%{opacity:.25}}
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;overflow:auto}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px;color:var(--navy)}header .sub{color:var(--gry);font-size:12.5px}header .sp{flex:1}
+.menu-b{display:none;all:unset;cursor:pointer;color:var(--navy)}
+.page{padding:24px 28px 70px}.hide{display:none}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g21{grid-template-columns:2fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--gry);font-weight:600}
+.kpi .n{font-size:36px;font-weight:700;color:var(--navy);line-height:1.1}.kpi .n small{font-size:16px;font-weight:500;color:var(--gry)}.kpi .d{color:var(--gry);font-size:12.5px;margin-top:4px}
+.kpi.dark{background:linear-gradient(135deg,var(--navy),var(--black));color:#fff;border:0}.kpi.dark .n,.kpi.dark h3,.kpi.dark .d{color:#fff}.kpi.dark h3,.kpi.dark .d{opacity:.75}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.normal{color:var(--ok);background:#eaf1f7;border-color:#c9dbe9}.atencao{color:#7d6a2f;background:#f5f1e4;border-color:#e0d6b0}.critico{color:var(--cr);background:#f6eaea;border-color:#e4c4c4}.neutro{color:var(--gry);background:#f1f3f6;border-color:var(--line)}
+.atencao:before{border-radius:1px;transform:rotate(45deg)}.critico:before{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+table{width:100%;border-collapse:collapse}th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gry);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}td{padding:10px;border-bottom:1px solid #f0f2f5}tr:hover td{background:#f7f9fc}
+.tw{overflow:auto}
+input,select{font:inherit;padding:8px 11px;border:1px solid var(--sil);border-radius:8px;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #8fb0cf;outline-offset:0}
+.btn{font:inherit;background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}.btn:hover{background:var(--navy2)}.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--sil)}.btn.alt:hover{background:#f1f4f8}.btn.sm{padding:4px 10px;font-size:12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.mine{cursor:pointer;transition:.15s}.mine:hover{border-color:var(--navy);transform:translateY(-2px)}.mine.sel{border-color:var(--navy);box-shadow:0 0 0 2px #cfdbea}
+.mine h4{margin:0 0 2px;color:var(--navy);font-size:16px}.mine .loc{color:var(--gry);font-size:12.5px;margin-bottom:10px}.mine .st{display:flex;gap:16px;font-size:12.5px;color:var(--gry)}.mine .st b{display:block;color:var(--ink);font-size:18px}
+.pile{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;position:relative;cursor:pointer}.pile:hover{border-color:var(--navy)}
+.pile svg{width:100%;height:84px;display:block}.pile .t{display:flex;justify-content:space-between;align-items:center}.pile .t b{color:var(--navy)}.pile small{color:var(--gry)}
+.alert{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:#fff;margin-bottom:8px;align-items:center}
+.alert.alta{border-left-color:var(--cr)}.alert.media{border-left-color:var(--at)}.alert.baixa{border-left-color:var(--ok)}.alert .b{flex:1}.alert small{color:var(--gry)}.alert.done{opacity:.5}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--gry);flex-wrap:wrap;margin-top:8px}.legend span:before{content:"";display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+svg text{font:11px sans-serif;fill:#6b7686}
+.disc{position:fixed;left:236px;right:0;bottom:0;background:var(--black);color:var(--sil);font-size:11.5px;letter-spacing:.04em;text-align:center;padding:7px 14px;z-index:9;border-top:1px solid #2a3547}
+.disc b{color:#fff}
+.sim{display:inline-block;padding:2px 9px;border:1px dashed var(--gry);border-radius:6px;font-size:11px;color:var(--gry);letter-spacing:.05em}
+.slider{display:flex;align-items:center;gap:10px;margin:8px 0}.slider label{width:130px;color:var(--gry);font-size:13px}.slider input[type=range]{flex:1;accent-color:var(--navy)}.slider output{width:56px;text-align:right;font-weight:600;color:var(--navy)}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g2{grid-template-columns:1fr}}
+@media(max-width:760px){aside{position:fixed;z-index:20;transform:translateX(-100%);transition:.2s}aside.open{transform:none}.menu-b{display:block}.disc{left:0}.page{padding:16px 14px 80px}header{padding:12px 14px}.g4{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<aside id="aside"><div class="brand"><b>MELIUS</b><small>Rastreamento da umidade do minério</small></div>
+<nav id="nav"></nav><div class="side-f"><span class="live"></span>Simulação ativa<br><span id="clock"></span></div></aside>
+<main><header><button class="menu-b" id="mb"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div><h1 id="title"></h1><div class="sub" id="sub"></div></div><div class="sp"></div><span class="sim">DADOS SIMULADOS</span></header>
+<div class="page" id="page"></div></main>
+<div class="disc"><b>PLATAFORMA DEMONSTRATIVA</b> – Dados simulados. Sistema não conectado aos sistemas reais da Vale.</div>
+<script>
+// ===== util =====
+const $=s=>document.querySelector(s),f1=x=>x.toFixed(1).replace('.',','),f2=x=>x.toFixed(2).replace('.',',');
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646},R=(a,b)=>a+rnd()*(b-a),pick=a=>a[Math.floor(rnd()*a.length)];
+const LIM={at:8.0,cr:9.5};const cond=u=>u>LIM.cr?'critico':u>LIM.at?'atencao':'normal';
+const CL={normal:'Normal',atencao:'Atenção',critico:'Crítico'};
+const pill=c=>`<span class="pill ${c}">${CL[c]}</span>`;
+const ico={painel:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/>',mina:'<path d="M3 21l6-12 4 7 3-4 5 9z"/>',umid:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',lotes:'<path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4"/>',pilhas:'<path d="M2 20l6-10 4 6 3-4 7 8zM2 20h20"/>',ia:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/><circle cx="12" cy="12" r="3.5"/>',alertas:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 0 0 4 0"/>'};
+const PAGES=[['painel','Painel principal'],['mina','Complexo Mariana – Vale'],['umid','Monitoramento de umidade'],['lotes','Rastreamento de lotes'],['pilhas','Mapa das pilhas'],['ia','Análise inteligente'],['alertas','Alertas']];
+// ===== dados =====
+const MINAS=[{id:'FN',nome:'Mina Fábrica Nova',loc:'Mariana',cod:'MFN'},{id:'FZ',nome:'Mina Fazendão',loc:'Catas Altas / Mariana',cod:'MFZ'},{id:'AL',nome:'Mina Alegria',loc:'Ouro Preto',cod:'MAL'},{id:'TB',nome:'Mina Timbopeba',loc:'Ouro Preto',cod:'MTB'},{id:'CP',nome:'Mina Capanema',loc:'Ouro Preto, Itabirito e Santa Bárbara',cod:'MCP'}];
+const PILHAS=[];MINAS.forEach(m=>{for(let i=1;i<=4;i++)PILHAS.push({cod:`${m.id}-P0${i}`,mina:m.id,cap:R(40,90)|0})});
+const LOTES=[];let n=1;const hoje=new Date(2026,11,10);
+MINAS.forEach(m=>{const k=m.id==='CP'?9:m.id==='FN'?8:7;for(let i=0;i<k;i++){const base=R(6.4,9.9),h=[];let v=base;for(let j=0;j<14;j++){v+=R(-.35,.33);h.push(+v.toFixed(2))}
+ const pil=pick(PILHAS.filter(p=>p.mina===m.id));const dias=Math.floor(R(0,24));const d=new Date(hoje-dias*864e5);
+ LOTES.push({id:'LT-'+String(2600+n++),mina:m.id,pilha:pil.cod,h,entrada:d,sit:pick(['Armazenado','Armazenado','Armazenado','Em transporte','Aguardando nova medição','Liberado para embarque']),ton:Math.round(R(1800,7200)/50)*50})}});
+LOTES.forEach(l=>l.u=l.h[l.h.length-1]);
+const ALERTAS=[];let aid=1;
+const mina=id=>MINAS.find(m=>m.id===id);
+function mkAlert(t,pr,desc,ref){ALERTAS.unshift({id:aid++,tipo:t,pr,desc,ref,hora:new Date(),lido:false})}
+function buildAlerts(){LOTES.forEach(l=>{if(l.u>LIM.cr)mkAlert('Umidade acima do limite','alta',`${l.id} registrou ${f1(l.u)}% (limite ${f1(LIM.cr)}%).`,l.id);
+ const dl=l.h[13]-l.h[10];if(Math.abs(dl)>.9)mkAlert('Alteração significativa','media',`${l.id} variou ${dl>0?'+':''}${f1(dl)} p.p. nas últimas 3 medições.`,l.id);
+ if(l.sit==='Aguardando nova medição')mkAlert('Necessidade de nova medição','baixa',`${l.id} aguarda nova medição na ${l.pilha}.`,l.id)});
+ PILHAS.forEach(p=>{if(cond(pm(p))==='atencao'&&rnd()<.5)mkAlert('Pilha em condição de atenção','media',`${p.cod} com umidade média ${f1(pm(p))}%.`,p.cod)})}
+const lotesDe=p=>LOTES.filter(l=>l.pilha===p.cod);
+function pm(p){const L=lotesDe(p);return L.length?L.reduce((s,l)=>s+l.u,0)/L.length:0}
+const avg=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
+buildAlerts();
+// ===== gráficos =====
+function line(series,o={}){const W=o.w||640,H=o.h||220,P=34,all=series.flatMap(s=>s.d),mn=o.min??Math.floor(Math.min(...all)-.5),mx=o.max??Math.ceil(Math.max(...all)+.5),N=Math.max(...series.map(s=>s.d.length));
+ const X=i=>P+i/(N-1)*(W-P-8),Y=v=>H-22-(v-mn)/(mx-mn)*(H-34);let g='';
+ for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${P}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8ebf0"/><text x="4" y="${Y(v)+4}">${f1(v)}</text>`}
+ [LIM.at,LIM.cr].forEach((v,i)=>{if(v>mn&&v<mx)g+=`<line x1="${P}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="${i?'#8c3a3a':'#a58f55'}" stroke-dasharray="4 4"/>`});
+ if(o.band)g+=`<path d="${o.band.map((b,i)=>(i?'L':'M')+X(i+o.bandOff)+' '+Y(b[1])).join('')}${o.band.slice().reverse().map((b,i)=>'L'+X(o.band.length-1-i+o.bandOff)+' '+Y(b[0])).join('')}Z" fill="#13335f" opacity=".12"/>`;
+ series.forEach(s=>{g+=`<path d="${s.d.map((v,i)=>(i?'L':'M')+X(i+(s.off||0)).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="2.2" ${s.dash?'stroke-dasharray="6 5"':''}/>`;if(!s.dash)s.d.forEach((v,i)=>{if(i==s.d.length-1)g+=`<circle cx="${X(i+(s.off||0))}" cy="${Y(v)}" r="4" fill="${s.c}"/>`})});
+ (o.labels||[]).forEach((t,i)=>{if(i%o.step===0)g+=`<text x="${X(i)-8}" y="${H-5}">${t}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`}
+function bars(items,o={}){const W=640,H=200,P=34,mx=Math.max(...items.map(i=>i.v))*1.15,bw=(W-P)/items.length*.6;let g='';items.forEach((it,i)=>{const x=P+i*(W-P)/items.length+((W-P)/items.length-bw)/2,h=it.v/mx*(H-40);g+=`<rect x="${x}" y="${H-24-h}" width="${bw}" height="${h}" rx="4" fill="${it.c}"/><text x="${x+bw/2-10}" y="${H-24-h-5}" style="fill:#101828;font-weight:600">${f1(it.v)}</text><text x="${x+bw/2-14}" y="${H-8}">${it.l}</text>`});return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`}
+const dayLbl=i=>{const d=new Date(hoje-(13-i)*864e5*1.5);return d.getDate()+'/'+(d.getMonth()+1)};
+const labels14=[...Array(14)].map((_,i)=>dayLbl(i));
+// ===== páginas =====
+let cur='painel',selMina='FN',selLote=LOTES[0].id,fil={q:'',mina:'',cond:'',sit:'',sort:'u',dir:-1};
+const P={};
+P.painel=()=>{const u=avg(LOTES.map(l=>l.u)),cr=LOTES.filter(l=>cond(l.u)==='critico').length,at=LOTES.filter(l=>cond(l.u)==='atencao').length,ab=ALERTAS.filter(a=>!a.lido);
+ const daily=[...Array(14)].map((_,j)=>avg(LOTES.map(l=>l.h[j])));
+ return `<div class="grid g4"><div class="card kpi dark"><h3>Lotes cadastrados</h3><div class="n">${LOTES.length}</div><div class="d">${MINAS.length} minas · ${PILHAS.length} pilhas</div></div>
+ <div class="card kpi"><h3>Umidade média</h3><div class="n">${f1(u)}<small> %</small></div><div class="d">${pill(cond(u))} meta ≤ ${f1(LIM.at)}%</div></div>
+ <div class="card kpi"><h3>Lotes fora do normal</h3><div class="n">${cr+at}</div><div class="d">${cr} críticos · ${at} em atenção</div></div>
+ <div class="card kpi"><h3>Alertas abertos</h3><div class="n">${ab.length}</div><div class="d">${ab.filter(a=>a.pr==='alta').length} de prioridade alta</div></div></div>
+ <div class="grid g21" style="margin-top:16px"><div class="card"><h3>Umidade média dos lotes · últimas medições</h3>${line([{d:daily,c:'#13335f'}],{labels:labels14,step:2,min:6,max:10})}<div class="legend"><span style="--c:#a58f55">Atenção ${f1(LIM.at)}%</span><span style="--c:#8c3a3a">Crítico ${f1(LIM.cr)}%</span></div></div>
+ <div class="card"><h3>Alertas importantes</h3>${ab.filter(a=>a.pr!=='baixa').slice(0,5).map(a=>`<div class="alert ${a.pr}"><div class="b"><b>${a.tipo}</b><br><small>${a.desc}</small></div></div>`).join('')||'<small>Sem alertas.</small>'}<button class="btn alt sm" onclick="go('alertas')">Ver todos</button></div></div>
+ <div class="card" style="margin-top:16px"><h3>Situação por mina</h3><div class="tw"><table><tr><th>Mina</th><th>Lotes</th><th>Umidade média</th><th>Situação</th></tr>${MINAS.map(m=>{const L=LOTES.filter(l=>l.mina===m.id),x=avg(L.map(l=>l.u));return `<tr style="cursor:pointer" onclick="selMina='${m.id}';go('mina')"><td><b>${m.nome}</b><br><small style="color:var(--gry)">${m.loc}</small></td><td>${L.length}</td><td>${f1(x)}%</td><td>${pill(cond(x))}</td></tr>`}).join('')}</table></div></div>`};
+P.mina=()=>{const m=mina(selMina),L=LOTES.filter(l=>l.mina===m.id),PL=PILHAS.filter(p=>p.mina===m.id);
+ return `<div class="grid g3">${MINAS.map(x=>{const l=LOTES.filter(q=>q.mina===x.id),u=avg(l.map(q=>q.u));return `<div class="card mine ${x.id===selMina?'sel':''}" onclick="selMina='${x.id}';render()"><h4>${x.nome}</h4><div class="loc">${x.loc} · ${x.cod}</div><div class="st"><span><b>${l.length}</b>lotes</span><span><b>${PILHAS.filter(p=>p.mina===x.id).length}</b>pilhas</span><span><b>${f1(u)}%</b>umidade</span></div><div style="margin-top:10px">${pill(cond(u))}</div></div>`}).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3>${m.nome} · pilhas de armazenamento</h3><div class="grid g4">${PL.map(pileCard).join('')}</div></div>
+ <div class="card" style="margin-top:16px"><h3>${m.nome} · lotes</h3>${lotTable(L)}</div>`};
+function pileSvg(p){const u=pm(p),c=cond(u),col={normal:'#3b6f96',atencao:'#a58f55',critico:'#8c3a3a'}[c],fill=Math.min(1,lotesDe(p).reduce((s,l)=>s+l.ton,0)/1000/p.cap);const h=20+fill*52;
+ return `<svg viewBox="0 0 200 84"><rect x="0" y="76" width="200" height="8" fill="#e6e9ee"/><path d="M20 76 L100 ${76-h} L180 76Z" fill="${col}" opacity=".85"/><path d="M60 76 L100 ${76-h} L140 76Z" fill="#fff" opacity=".12"/></svg>`}
+function pileCard(p){const u=pm(p),L=lotesDe(p);return `<div class="pile" onclick="openPile('${p.cod}')">${pileSvg(p)}<div class="t"><b>${p.cod}</b>${pill(cond(u))}</div><small>${mina(p.mina).nome.replace('Mina ','')} · ${L.length} lotes · ${L.length?f1(u)+'%':'vazia'}</small></div>`}
+function lotTable(L){return `<div class="tw"><table><tr><th>Lote</th><th>Mina</th><th>Umidade</th><th>Entrada</th><th>Pilha</th><th>Situação</th></tr>${L.map(l=>`<tr style="cursor:pointer" onclick="selLote='${l.id}';go('umid')"><td><b>${l.id}</b></td><td>${mina(l.mina).nome.replace('Mina ','')}</td><td>${f1(l.u)}% ${pill(cond(l.u))}</td><td>${l.entrada.toLocaleDateString('pt-BR')}</td><td>${l.pilha}</td><td>${l.sit}</td></tr>`).join('')||'<tr><td colspan=6>Nenhum lote encontrado.</td></tr>'}</table></div>`}
+P.umid=()=>{const l=LOTES.find(x=>x.id===selLote),d=l.h,v=d[13]-d[10];const dist=['≤7','7–8','8–9','9–10','>10'].map((t,i)=>({l:t,v:LOTES.filter(q=>[q.u<=7,q.u>7&&q.u<=8,q.u>8&&q.u<=9,q.u>9&&q.u<=10,q.u>10][i]).length,c:['#3b6f96','#3b6f96','#a58f55','#8c3a3a','#8c3a3a'][i]}));
+ return `<div class="bar"><label>Lote: <select id="sl">${LOTES.map(x=>`<option ${x.id===selLote?'selected':''}>${x.id}</option>`).join('')}</select></label><span class="pill neutro">${mina(l.mina).nome}</span><span class="pill neutro">${l.pilha}</span></div>
+ <div class="grid g3"><div class="card kpi dark"><h3>Umidade atual</h3><div class="n">${f1(l.u)}<small> %</small></div><div class="d">${CL[cond(l.u)]}</div></div><div class="card kpi"><h3>Variação (3 medições)</h3><div class="n">${v>0?'+':''}${f1(v)}<small> p.p.</small></div><div class="d">${Math.abs(v)>.9?'Alteração significativa':'Estável'}</div></div><div class="card kpi"><h3>Mín. / Máx. (14 medições)</h3><div class="n">${f1(Math.min(...d))} – ${f1(Math.max(...d))}<small> %</small></div><div class="d">Média ${f1(avg(d))}%</div></div></div>
+ <div class="grid g21" style="margin-top:16px"><div class="card"><h3>Variação da umidade ao longo do tempo · ${l.id}</h3>${line([{d,c:'#13335f'}],{labels:labels14,step:2})}<div class="legend"><span style="--c:#13335f">Medição</span><span style="--c:#a58f55">Atenção ${f1(LIM.at)}%</span><span style="--c:#8c3a3a">Crítico ${f1(LIM.cr)}%</span></div></div>
+ <div class="card"><h3>Distribuição dos lotes por faixa (%)</h3>${bars(dist)}</div></div>
+ <div class="card" style="margin-top:16px"><h3>Histórico de medições</h3><div class="tw"><table><tr><th>Medição</th><th>Data</th><th>Umidade</th><th>Variação</th><th>Situação</th></tr>${d.map((x,i)=>[i,x]).reverse().slice(0,8).map(([i,x])=>`<tr><td>#${i+1}</td><td>${labels14[i]}</td><td>${f2(x)}%</td><td>${i?(x-d[i-1]>=0?'+':'')+f2(x-d[i-1]):'—'}</td><td>${pill(cond(x))}</td></tr>`).join('')}</table></div></div>`};
+P.lotes=()=>{let L=LOTES.filter(l=>(!fil.q||(l.id+l.pilha+mina(l.mina).nome).toLowerCase().includes(fil.q.toLowerCase()))&&(!fil.mina||l.mina===fil.mina)&&(!fil.cond||cond(l.u)===fil.cond)&&(!fil.sit||l.sit===fil.sit));
+ L=L.slice().sort((a,b)=>{const x=a[fil.sort],y=b[fil.sort];return (x>y?1:x<y?-1:0)*fil.dir});
+ const th=(k,t)=>`<th onclick="srt('${k}')">${t}${fil.sort===k?(fil.dir>0?' ▲':' ▼'):''}</th>`;
+ return `<div class="bar"><input id="q" placeholder="Pesquisar lote, mina ou pilha…" value="${fil.q}" style="min-width:260px"><select id="fm"><option value="">Todas as minas</option>${MINAS.map(m=>`<option value="${m.id}" ${fil.mina===m.id?'selected':''}>${m.nome}</option>`).join('')}</select>
+ <select id="fc"><option value="">Toda condição</option>${Object.entries(CL).map(([k,v])=>`<option value="${k}" ${fil.cond===k?'selected':''}>${v}</option>`).join('')}</select>
+ <select id="fs"><option value="">Toda situação</option>${['Armazenado','Em transporte','Aguardando nova medição','Liberado para embarque'].map(s=>`<option ${fil.sit===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn alt" onclick="fil={q:'',mina:'',cond:'',sit:'',sort:'u',dir:-1};render()">Limpar</button><button class="btn" onclick="csv()">Exportar CSV</button><span style="color:var(--gry)">${L.length} de ${LOTES.length} lotes</span></div>
+ <div class="card"><div class="tw"><table><tr>${th('id','Lote')}${th('mina','Mina de origem')}${th('u','Umidade')}${th('entrada','Data de entrada')}${th('pilha','Pilha')}${th('sit','Situação atual')}<th>Toneladas</th></tr>${L.map(l=>`<tr style="cursor:pointer" onclick="selLote='${l.id}';go('umid')"><td><b>${l.id}</b></td><td>${mina(l.mina).nome}</td><td>${f1(l.u)}% ${pill(cond(l.u))}</td><td>${l.entrada.toLocaleDateString('pt-BR')}</td><td>${l.pilha}</td><td>${l.sit}</td><td>${l.ton.toLocaleString('pt-BR')} t</td></tr>`).join('')||'<tr><td colspan=7>Nenhum lote encontrado.</td></tr>'}</table></div></div>`};
+P.pilhas=()=>`<div class="bar"><span class="legend" style="margin:0">${pill('normal')} ${pill('atencao')} ${pill('critico')}</span><span style="color:var(--gry)">Clique em uma pilha para ver os lotes armazenados.</span></div>
+ ${MINAS.map(m=>`<div class="card" style="margin-bottom:16px"><h3>${m.nome} · ${m.loc}</h3><div class="grid g4">${PILHAS.filter(p=>p.mina===m.id).map(pileCard).join('')}</div></div>`).join('')}`;
+P.ia=()=>{const t=+(window.IA?.t??27),h=+(window.IA?.h??68),w=window.IA?.w??'Chuva fraca',l=LOTES.find(x=>x.id===selLote),wf={'Céu limpo':-.12,'Parcialmente nublado':0,'Chuva fraca':.18,'Chuva forte':.45}[w];
+ const base=l.u,trend=(l.h[13]-l.h[9])/4,drift=wf+(h-60)*.008-(t-22)*.02;const fc=[],band=[];let v=base;for(let i=1;i<=10;i++){v+=trend*.35+drift*.28;fc.push(+v.toFixed(2));band.push([v-.15*i**.7,v+.15*i**.7])}
+ const fin=fc[9],dlt=fin-base;
+ return `<div class="bar"><span class="sim">PREVISÃO SIMULADA · não representa medição real</span></div><div class="grid g21"><div class="card"><h3>Estimativa da umidade · ${l.id} · próximos 10 dias</h3>${line([{d:l.h,c:'#13335f'},{d:[l.h[13],...fc],c:'#6b7686',dash:true,off:13}],{labels:labels14,step:2,band:[[base,base],...band],bandOff:13,w:700})}
+ <div class="legend"><span style="--c:#13335f">Histórico</span><span style="--c:#6b7686">Estimativa simulada</span><span>Faixa sombreada = incerteza</span></div>
+ <div class="grid g3" style="margin-top:14px"><div class="card kpi"><h3>Hoje</h3><div class="n">${f1(base)}<small>%</small></div></div><div class="card kpi"><h3>Em 10 dias</h3><div class="n">${f1(fin)}<small>%</small></div><div class="d">${dlt>=0?'+':''}${f1(dlt)} p.p.</div></div><div class="card kpi"><h3>Situação prevista</h3><div class="n" style="font-size:20px;padding-top:8px">${pill(cond(fin))}</div></div></div></div>
+ <div class="card"><h3>Dados ambientais (simulados)</h3><label style="color:var(--gry);font-size:13px">Lote<br><select id="il" style="width:100%">${LOTES.map(x=>`<option ${x.id===selLote?'selected':''}>${x.id}</option>`).join('')}</select></label>
+ <div class="slider"><label>Temperatura</label><input type="range" id="it" min="8" max="40" value="${t}"><output>${t} °C</output></div>
+ <div class="slider"><label>Umidade do ar</label><input type="range" id="ih" min="20" max="100" value="${h}"><output>${h} %</output></div>
+ <label style="color:var(--gry);font-size:13px">Condição climática<br><select id="iw" style="width:100%">${Object.keys({'Céu limpo':1,'Parcialmente nublado':1,'Chuva fraca':1,'Chuva forte':1}).map(x=>`<option ${x===w?'selected':''}>${x}</option>`).join('')}</select></label>
+ <h3 style="margin-top:18px">Leitura do modelo</h3><div style="font-size:13px;color:var(--ink)">${dlt>.25?'Tendência de <b>aumento</b> de umidade: o clima úmido e o histórico recente favorecem a retenção de água. Considerar cobertura, drenagem ou priorizar a liberação deste lote.':dlt<-.25?'Tendência de <b>redução</b> de umidade: clima favorável à secagem natural do material.':'Tendência <b>estável</b> nas condições informadas.'}</div>
+ <p style="font-size:12px;color:var(--gry)">Modelo ilustrativo baseado em tendência do histórico e fatores ambientais simples. Não utiliza dados reais.</p></div></div>`};
+P.alertas=()=>{const pr=window.AF||'';const L=ALERTAS.filter(a=>!pr||a.pr===pr);const grp=[['alta','Prioridade alta'],['media','Prioridade média'],['baixa','Prioridade baixa']];
+ return `<div class="bar"><select id="ap"><option value="">Todas as prioridades</option>${grp.map(([k,v])=>`<option value="${k}" ${pr===k?'selected':''}>${v}</option>`).join('')}</select><button class="btn alt" onclick="ALERTAS.forEach(a=>a.lido=true);render()">Marcar todos como lidos</button><span style="color:var(--gry)">${ALERTAS.filter(a=>!a.lido).length} abertos</span></div>
+ ${grp.map(([k,t])=>{const x=L.filter(a=>a.pr===k);if(!x.length)return'';return `<div class="card" style="margin-bottom:16px"><h3>${t} · ${x.length}</h3>${x.map(a=>`<div class="alert ${k} ${a.lido?'done':''}"><div class="b"><b>${a.tipo}</b> <small>· ${a.ref}</small><br><small>${a.desc} · ${a.hora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div><button class="btn alt sm" onclick="ALERTAS.find(z=>z.id==${a.id}).lido=!ALERTAS.find(z=>z.id==${a.id}).lido;render()">${a.lido?'Reabrir':'Marcar lido'}</button></div>`).join('')}</div>`}).join('')}`};
+// ===== ações =====
+function openPile(c){const p=PILHAS.find(x=>x.cod===c),L=lotesDe(p);const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(7,9,13,.6);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px';
+ d.innerHTML=`<div class="card" style="max-width:640px;width:100%;max-height:80vh;overflow:auto"><h3>Pilha ${c} · ${mina(p.mina).nome}</h3>${pileSvg(p)}<p>Umidade média: <b>${L.length?f1(pm(p))+'%':'—'}</b> ${L.length?pill(cond(pm(p))):''} · Capacidade ${p.cap} kt</p>${lotTable(L)}<div style="margin-top:12px"><button class="btn" id="cl">Fechar</button></div></div>`;
+ d.onclick=e=>{if(e.target===d||e.target.id==='cl')d.remove()};document.body.append(d)}
+function srt(k){fil.dir=fil.sort===k?-fil.dir:1;fil.sort=k;render()}
+function csv(){const r=['Lote;Mina;Umidade;Entrada;Pilha;Situacao',...LOTES.map(l=>[l.id,mina(l.mina).nome,f1(l.u),l.entrada.toLocaleDateString('pt-BR'),l.pilha,l.sit].join(';'))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r],{type:'text/csv'}));a.download='melius-lotes.csv';a.click()}
+function go(p){cur=p;render();$('main').scrollTop=0;$('#aside').classList.remove('open')}
+function render(){const T={painel:['Painel principal','Resumo do monitoramento · MELIUS'],mina:['Complexo Mariana – Vale','Minas, lotes e pilhas de armazenamento'],umid:['Monitoramento de umidade','Acompanhamento e histórico por lote'],lotes:['Rastreamento de lotes','Pesquisa, filtros e situação atual'],pilhas:['Mapa das pilhas de armazenamento','Condição visual de cada pilha'],ia:['Análise inteligente','Estimativas simuladas a partir de dados ambientais e históricos'],alertas:['Alertas','Notificações por prioridade']}[cur];
+ $('#title').textContent=T[0];$('#sub').textContent=T[1];
+ $('#nav').innerHTML=PAGES.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ico[k]}</svg>${t}${k==='alertas'?`<span class="badge">${ALERTAS.filter(a=>!a.lido).length}</span>`:''}</button>`).join('');
+ const sy=$('main').scrollTop;$('#page').innerHTML=P[cur]();$('main').scrollTop=sy;bind()}
+function bind(){const b=(id,fn)=>{const e=$('#'+id);if(e)e.onchange=e.oninput=fn};
+ b('sl',e=>{selLote=e.target.value;render()});b('il',e=>{selLote=e.target.value;render()});
+ const q=$('#q');if(q){q.oninput=e=>{fil.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}}
+ b('fm',e=>{fil.mina=e.target.value;render()});b('fc',e=>{fil.cond=e.target.value;render()});b('fs',e=>{fil.sit=e.target.value;render()});b('ap',e=>{window.AF=e.target.value;render()});
+ ['it','ih'].forEach(id=>b(id,e=>{window.IA=Object.assign({t:27,h:68,w:'Chuva fraca'},window.IA||{});window.IA[id==='it'?'t':'h']=e.target.value;render();const n=$('#'+id);n&&n.focus()}));
+ b('iw',e=>{window.IA=Object.assign({t:27,h:68,w:'Chuva fraca'},window.IA||{});window.IA.w=e.target.value;render()})}
+$('#mb').onclick=()=>$('#aside').classList.toggle('open');
+// simulação viva
+setInterval(()=>{$('#clock').textContent=new Date().toLocaleString('pt-BR')},1000);
+setInterval(()=>{const l=pick(LOTES),old=cond(l.u);l.h.push(+clamp(l.u+R(-.25,.3)).toFixed(2));l.h.shift();l.u=l.h[13];if(cond(l.u)!==old&&cond(l.u)!=='normal')mkAlert(l.u>LIM.cr?'Umidade acima do limite':'Alteração significativa',l.u>LIM.cr?'alta':'media',`${l.id} passou para ${f1(l.u)}% (${CL[cond(l.u)].toLowerCase()}).`,l.id);
+ if(!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName))render();else{const n=document.querySelector('.badge');if(n)n.textContent=ALERTAS.filter(a=>!a.lido).length}},5000);
+function clamp(x){return Math.max(4.5,Math.min(13,x))}
+render();
+</script></body></html>
