@@ -1,402 +1,181 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HUMI-MAP · Rastreamento Inteligente da Umidade do Minério</title>
+<title>MELIUS · Rastreamento Inteligente da Umidade do Minério</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d1117;color:#e8edf2;font:13px/1.35 -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#boot{position:fixed;inset:0;background:#0d1117;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
-#boot h1{margin:0;font-size:22px;letter-spacing:.12em;color:#f2b824}#boot .bar{width:260px;height:4px;background:#222b36;border-radius:2px;overflow:hidden}#boot .bar i{display:block;height:100%;width:30%;background:#f2b824;animation:ld 1.1s infinite ease-in-out}
-@keyframes ld{0%{margin-left:-30%}100%{margin-left:100%}}
-.p{position:fixed;background:rgba(13,17,23,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px 12px}
-#top{left:12px;top:12px}#top b{color:#f2b824;letter-spacing:.1em}#top small{display:block;opacity:.65}
-#views{left:12px;top:70px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
-button{background:#1c2430;color:#e8edf2;border:1px solid #33404f;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover{background:#2a3647}button.on{background:#f2b824;color:#111;border-color:#f2b824}
-#side{right:12px;top:12px;width:330px;max-height:calc(100% - 24px);overflow:auto}
-h3{margin:10px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8fa1b3;font-weight:600}h3:first-child{margin-top:0}
-.sens{display:flex;gap:8px}.sens div{flex:1;background:#151c26;border-radius:8px;padding:8px}.sens .v{font-size:26px;font-weight:700;color:#4ade80}.sens small{opacity:.65;display:block}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:3px 4px;text-align:left}th{color:#8fa1b3;font-weight:500}tr+tr td{border-top:1px solid rgba(255,255,255,.05)}
-.pile{margin:5px 0}.pile .h{display:flex;justify-content:space-between}.bar2{height:6px;background:#1c2430;border-radius:3px;margin-top:3px;overflow:hidden}.bar2 i{display:block;height:100%}
-label{display:flex;justify-content:space-between;margin:6px 0 2px}input[type=range]{width:100%;accent-color:#f2b824}
-#chart{width:100%;height:70px;background:#10151d;border-radius:6px}
-.tag{padding:1px 6px;border-radius:9px;font-size:11px}.ok{background:#14532d;color:#86efac}.warn{background:#713f12;color:#fde68a}.bad{background:#7f1d1d;color:#fca5a5}
-#rec{background:#151c26;border-left:3px solid #f2b824;padding:6px 8px;border-radius:4px;font-size:12px}
-#leg{left:12px;bottom:12px;max-width:290px;font-size:12px}#leg h3{margin:0 0 6px}#leg div{display:flex;align-items:center;gap:8px;margin:4px 0}#leg i{display:inline-block;width:14px;height:14px;border-radius:3px;flex:none}#leg small{opacity:.7}
+:root{--navy:#0b2447;--navy2:#13335f;--black:#07090d;--ink:#101828;--sil:#c5ccd6;--gry:#6b7686;--line:#e1e5eb;--bg:#eef1f5;--ok:#3b6f96;--at:#a58f55;--cr:#8c3a3a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:14px/1.45 "Inter",-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+aside{width:236px;background:linear-gradient(180deg,var(--black),#0a1730);color:#dfe5ee;display:flex;flex-direction:column;flex:none;height:100vh;position:sticky;top:0}
+.brand{padding:22px 20px 18px;border-bottom:1px solid #1d2a40}.brand b{font-size:21px;letter-spacing:.28em;color:#fff}.brand small{display:block;color:var(--sil);font-size:10.5px;letter-spacing:.08em;margin-top:4px;text-transform:uppercase}
+nav{padding:12px 10px;flex:1;overflow:auto}nav button{all:unset;box-sizing:border-box;display:flex;gap:11px;align-items:center;width:100%;padding:10px 12px;border-radius:8px;color:#b9c3d1;cursor:pointer;margin-bottom:2px}
+nav button:hover{background:#12213b;color:#fff}nav button.on{background:var(--navy2);color:#fff;box-shadow:inset 3px 0 0 var(--sil)}nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav .badge{margin-left:auto;background:#2a3b57;color:#fff;border-radius:10px;font-size:11px;padding:0 7px}
+.side-f{padding:14px 18px;border-top:1px solid #1d2a40;font-size:11px;color:#8d99ab}.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fa6c4;margin-right:6px;animation:p 2s infinite}@keyframes p{50%{opacity:.25}}
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;overflow:auto}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px;color:var(--navy)}header .sub{color:var(--gry);font-size:12.5px}header .sp{flex:1}
+.menu-b{display:none;all:unset;cursor:pointer;color:var(--navy)}
+.page{padding:24px 28px 70px}.hide{display:none}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g21{grid-template-columns:2fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--gry);font-weight:600}
+.kpi .n{font-size:36px;font-weight:700;color:var(--navy);line-height:1.1}.kpi .n small{font-size:16px;font-weight:500;color:var(--gry)}.kpi .d{color:var(--gry);font-size:12.5px;margin-top:4px}
+.kpi.dark{background:linear-gradient(135deg,var(--navy),var(--black));color:#fff;border:0}.kpi.dark .n,.kpi.dark h3,.kpi.dark .d{color:#fff}.kpi.dark h3,.kpi.dark .d{opacity:.75}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.normal{color:var(--ok);background:#eaf1f7;border-color:#c9dbe9}.atencao{color:#7d6a2f;background:#f5f1e4;border-color:#e0d6b0}.critico{color:var(--cr);background:#f6eaea;border-color:#e4c4c4}.neutro{color:var(--gry);background:#f1f3f6;border-color:var(--line)}
+.atencao:before{border-radius:1px;transform:rotate(45deg)}.critico:before{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+table{width:100%;border-collapse:collapse}th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gry);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}td{padding:10px;border-bottom:1px solid #f0f2f5}tr:hover td{background:#f7f9fc}
+.tw{overflow:auto}
+input,select{font:inherit;padding:8px 11px;border:1px solid var(--sil);border-radius:8px;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #8fb0cf;outline-offset:0}
+.btn{font:inherit;background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}.btn:hover{background:var(--navy2)}.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--sil)}.btn.alt:hover{background:#f1f4f8}.btn.sm{padding:4px 10px;font-size:12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.mine{cursor:pointer;transition:.15s}.mine:hover{border-color:var(--navy);transform:translateY(-2px)}.mine.sel{border-color:var(--navy);box-shadow:0 0 0 2px #cfdbea}
+.mine h4{margin:0 0 2px;color:var(--navy);font-size:16px}.mine .loc{color:var(--gry);font-size:12.5px;margin-bottom:10px}.mine .st{display:flex;gap:16px;font-size:12.5px;color:var(--gry)}.mine .st b{display:block;color:var(--ink);font-size:18px}
+.pile{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;position:relative;cursor:pointer}.pile:hover{border-color:var(--navy)}
+.pile svg{width:100%;height:84px;display:block}.pile .t{display:flex;justify-content:space-between;align-items:center}.pile .t b{color:var(--navy)}.pile small{color:var(--gry)}
+.alert{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:#fff;margin-bottom:8px;align-items:center}
+.alert.alta{border-left-color:var(--cr)}.alert.media{border-left-color:var(--at)}.alert.baixa{border-left-color:var(--ok)}.alert .b{flex:1}.alert small{color:var(--gry)}.alert.done{opacity:.5}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--gry);flex-wrap:wrap;margin-top:8px}.legend span:before{content:"";display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+svg text{font:11px sans-serif;fill:#6b7686}
+.disc{position:fixed;left:236px;right:0;bottom:0;background:var(--black);color:var(--sil);font-size:11.5px;letter-spacing:.04em;text-align:center;padding:7px 14px;z-index:9;border-top:1px solid #2a3547}
+.disc b{color:#fff}
+.sim{display:inline-block;padding:2px 9px;border:1px dashed var(--gry);border-radius:6px;font-size:11px;color:var(--gry);letter-spacing:.05em}
+.slider{display:flex;align-items:center;gap:10px;margin:8px 0}.slider label{width:130px;color:var(--gry);font-size:13px}.slider input[type=range]{flex:1;accent-color:var(--navy)}.slider output{width:56px;text-align:right;font-weight:600;color:var(--navy)}
+@media(max-width:1100px){#page .grid[style*='repeat(5']{grid-template-columns:1fr 1fr!important}}@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g2{grid-template-columns:1fr}}
+@media(max-width:760px){aside{position:fixed;z-index:20;transform:translateX(-100%);transition:.2s}aside.open{transform:none}.menu-b{display:block}.disc{left:0}.page{padding:16px 14px 80px}header{padding:12px 14px}.g4{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<div id="boot"><h1>HUMI-MAP</h1><div>Carregando o simulador…</div><div class="bar"><i></i></div></div>
-<canvas id="c"></canvas>
-<div class="p" id="top"><b>HUMI-MAP</b> · Rastreamento Inteligente da Umidade do Minério<small>Do transportador de correia à pilha de armazenamento</small></div>
-<div class="p" id="views"><button data-v="geral" class="on">Visão geral</button><button data-v="correia">Sensores na correia</button><button data-v="pilhas">Pilhas</button><button data-v="maquina">Empilhadeira</button><button id="tgl">Painel</button><button id="loc">Localizar sensores</button><button id="mkb" class="on">Marcadores</button><a id="melius" href="melius/" target="_blank" rel="noopener" style="background:#13335f;color:#fff;border:1px solid #5b7fae;border-radius:6px;padding:6px 12px;text-decoration:none;display:inline-flex;align-items:center">Ir para o site MELIUS ↗</a><button id="pause">Pausar</button></div>
-<div class="p" id="side">
-<h3>Sensores de umidade (micro-ondas)</h3>
-<div class="sens"><div><small>S1 · Alimentação</small><span class="v" id="s1">--</span>%<small id="s1l">lote --</small></div><div><small>S2 · Pré-empilhamento</small><span class="v" id="s2">--</span>%<small id="s2l">lote --</small></div></div>
-<canvas id="chart" width="306" height="70"></canvas>
-<h3>Decisão do sistema</h3><div id="rec">Aguardando lote…</div>
-<h3>Lotes rastreados</h3><table id="lots"></table>
-<h3>Pilhas de armazenamento</h3><div id="piles"></div>
-<h3>Condições</h3>
-<label><span>Chuva</span><span id="rv">0%</span></label><input type="range" id="rain" min="0" max="100" value="0">
-<label><span>Vazão da correia</span><span id="fv">100%</span></label><input type="range" id="flow" min="0" max="150" value="100">
-<label><span>Umidade de origem (mina)</span><span id="ov">9,0%</span></label><input type="range" id="orig" min="50" max="130" value="90">
-</div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {Sky} from 'three/addons/objects/Sky.js';
-const $=id=>document.getElementById(id);
-const R=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
-const scene=new THREE.Scene();
-function skyTex(top,bot){const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,top);gr.addColorStop(.7,bot);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-const skyClear=skyTex('#3b7fc4','#d9d4ca'), skyRain=skyTex('#55606b','#9aa5ae');
-scene.fog=new THREE.Fog(0xc9d6e0,120,520);
-const camera=new THREE.PerspectiveCamera(48,1,.1,1800);camera.position.set(-6,24,60);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(8,3,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;controls.maxDistance=120;
-const sky=new Sky();sky.scale.setScalar(1400);scene.add(sky);
-sky.material.toneMapped=false;const SU_=sky.material.uniforms;SU_.turbidity.value=1.4;SU_.rayleigh.value=.7;SU_.mieCoefficient.value=.0012;SU_.mieDirectionalG.value=.8;
-const sunDir=new THREE.Vector3(.45,.55,.35).normalize();SU_.sunPosition.value.copy(sunDir);
-const hemi=new THREE.HemisphereLight(0xdcecff,0x7a5a40,1.0);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1d6,2.6);sun.position.copy(new THREE.Vector3(.45,.55,.35).multiplyScalar(80));sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-60,right:60,top:50,bottom:-40,near:1,far:160});sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;scene.add(sun);
+<aside id="aside"><div class="brand"><b>MELIUS</b><small>Rastreamento da umidade do minério</small></div>
+<nav id="nav"></nav><div class="side-f"><span class="live"></span>Simulação ativa<br><span id="clock"></span></div></aside>
+<main><header><button class="menu-b" id="mb"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div><h1 id="title"></h1><div class="sub" id="sub"></div></div><div class="sp"></div><span class="sim">DADOS SIMULADOS</span></header>
+<div class="page" id="page"></div></main>
+<div class="disc"><b>PLATAFORMA DEMONSTRATIVA</b> – Dados simulados. Sistema não conectado aos sistemas reais da Vale.</div>
+<script>
+// ===== util =====
+const $=s=>document.querySelector(s),f1=x=>x.toFixed(1).replace('.',','),f2=x=>x.toFixed(2).replace('.',',');
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646},R=(a,b)=>a+rnd()*(b-a),pick=a=>a[Math.floor(rnd()*a.length)];
+const LIM={at:8.0,cr:9.5};const cond=u=>u>LIM.cr?'critico':u>LIM.at?'atencao':'normal';
+const CL={normal:'Normal',atencao:'Atenção',critico:'Crítico'};
+const pill=c=>`<span class="pill ${c}">${CL[c]}</span>`;
+const ico={sim:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>',projeto:'<path d="M4 4h12l4 4v12H4zM15 4v5h5M8 13h8M8 17h8"/>',painel:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/>',mina:'<path d="M3 21l6-12 4 7 3-4 5 9z"/>',umid:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',lotes:'<path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4"/>',pilhas:'<path d="M2 20l6-10 4 6 3-4 7 8zM2 20h20"/>',ia:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/><circle cx="12" cy="12" r="3.5"/>',alertas:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 0 0 4 0"/>'};
+const PAGES=[['painel','Painel principal'],['projeto','O projeto'],['sim','Simulador 3D'],['mina','Complexo Mariana – Vale'],['umid','Monitoramento de umidade'],['lotes','Rastreamento de lotes'],['pilhas','Mapa das pilhas'],['ia','Análise inteligente'],['alertas','Alertas']];
+// ===== dados =====
+const MINAS=[{id:'FN',nome:'Mina Fábrica Nova',loc:'Mariana',cod:'MFN'},{id:'FZ',nome:'Mina Fazendão',loc:'Catas Altas / Mariana',cod:'MFZ'},{id:'AL',nome:'Mina Alegria',loc:'Ouro Preto',cod:'MAL'},{id:'TB',nome:'Mina Timbopeba',loc:'Ouro Preto',cod:'MTB'},{id:'CP',nome:'Mina Capanema',loc:'Ouro Preto, Itabirito e Santa Bárbara',cod:'MCP'}];
+const PILHAS=[];MINAS.forEach(m=>{for(let i=1;i<=4;i++)PILHAS.push({cod:`${m.id}-P0${i}`,mina:m.id,cap:R(40,90)|0})});
+const LOTES=[];let n=1;const hoje=new Date(2026,11,10);
+MINAS.forEach(m=>{const k=m.id==='CP'?9:m.id==='FN'?8:7;for(let i=0;i<k;i++){const base=R(6.4,9.9),h=[];let v=base;for(let j=0;j<14;j++){v+=R(-.35,.33);h.push(+v.toFixed(2))}
+ const pil=pick(PILHAS.filter(p=>p.mina===m.id));const dias=Math.floor(R(0,24));const d=new Date(hoje-dias*864e5);
+ LOTES.push({id:'LT-'+String(2600+n++),mina:m.id,pilha:pil.cod,h,entrada:d,sit:pick(['Armazenado','Armazenado','Armazenado','Em transporte','Aguardando nova medição','Liberado para embarque']),ton:Math.round(R(1800,7200)/50)*50})}});
+LOTES.forEach(l=>l.u=l.h[l.h.length-1]);
+const ALERTAS=[];let aid=1;
+const mina=id=>MINAS.find(m=>m.id===id);
+function mkAlert(t,pr,desc,ref){ALERTAS.unshift({id:aid++,tipo:t,pr,desc,ref,hora:new Date(),lido:false})}
+function buildAlerts(){LOTES.forEach(l=>{if(l.u>LIM.cr)mkAlert('Umidade acima do limite','alta',`${l.id} registrou ${f1(l.u)}% (limite ${f1(LIM.cr)}%).`,l.id);
+ const dl=l.h[13]-l.h[10];if(Math.abs(dl)>.9)mkAlert('Alteração significativa','media',`${l.id} variou ${dl>0?'+':''}${f1(dl)} p.p. nas últimas 3 medições.`,l.id);
+ if(l.sit==='Aguardando nova medição')mkAlert('Necessidade de nova medição','baixa',`${l.id} aguarda nova medição na ${l.pilha}.`,l.id)});
+ PILHAS.forEach(p=>{if(cond(pm(p))==='atencao'&&rnd()<.5)mkAlert('Pilha em condição de atenção','media',`${p.cod} com umidade média ${f1(pm(p))}%.`,p.cod)})}
+const lotesDe=p=>LOTES.filter(l=>l.pilha===p.cod);
+function pm(p){const L=lotesDe(p);return L.length?L.reduce((s,l)=>s+l.u,0)/L.length:0}
+const avg=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
+buildAlerts();
+// ===== gráficos =====
+function line(series,o={}){const W=o.w||640,H=o.h||220,P=34,all=series.flatMap(s=>s.d),mn=o.min??Math.floor(Math.min(...all)-.5),mx=o.max??Math.ceil(Math.max(...all)+.5),N=Math.max(...series.map(s=>s.d.length));
+ const X=i=>P+i/(N-1)*(W-P-8),Y=v=>H-22-(v-mn)/(mx-mn)*(H-34);let g='';
+ for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${P}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8ebf0"/><text x="4" y="${Y(v)+4}">${f1(v)}</text>`}
+ [LIM.at,LIM.cr].forEach((v,i)=>{if(v>mn&&v<mx)g+=`<line x1="${P}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="${i?'#8c3a3a':'#a58f55'}" stroke-dasharray="4 4"/>`});
+ if(o.band)g+=`<path d="${o.band.map((b,i)=>(i?'L':'M')+X(i+o.bandOff)+' '+Y(b[1])).join('')}${o.band.slice().reverse().map((b,i)=>'L'+X(o.band.length-1-i+o.bandOff)+' '+Y(b[0])).join('')}Z" fill="#13335f" opacity=".12"/>`;
+ series.forEach(s=>{g+=`<path d="${s.d.map((v,i)=>(i?'L':'M')+X(i+(s.off||0)).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="2.2" ${s.dash?'stroke-dasharray="6 5"':''}/>`;if(!s.dash)s.d.forEach((v,i)=>{if(i==s.d.length-1)g+=`<circle cx="${X(i+(s.off||0))}" cy="${Y(v)}" r="4" fill="${s.c}"/>`})});
+ (o.labels||[]).forEach((t,i)=>{if(i%o.step===0)g+=`<text x="${X(i)-8}" y="${H-5}">${t}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`}
+function bars(items,o={}){const W=640,H=200,P=34,mx=Math.max(...items.map(i=>i.v))*1.15,bw=(W-P)/items.length*.6;let g='';items.forEach((it,i)=>{const x=P+i*(W-P)/items.length+((W-P)/items.length-bw)/2,h=it.v/mx*(H-40);g+=`<rect x="${x}" y="${H-24-h}" width="${bw}" height="${h}" rx="4" fill="${it.c}"/><text x="${x+bw/2-10}" y="${H-24-h-5}" style="fill:#101828;font-weight:600">${f1(it.v)}</text><text x="${x+bw/2-14}" y="${H-8}">${it.l}</text>`});return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`}
+const dayLbl=i=>{const d=new Date(hoje-(13-i)*864e5*1.5);return d.getDate()+'/'+(d.getMonth()+1)};
+const labels14=[...Array(14)].map((_,i)=>dayLbl(i));
+// ===== páginas =====
+let cur='painel',selMina='FN',selLote=LOTES[0].id,fil={q:'',mina:'',cond:'',sit:'',sort:'u',dir:-1};
+const P={};
 
-// ---------- materiais ----------
-const YEL=new THREE.MeshStandardMaterial({color:0xe9b319,roughness:.55,metalness:.25});
-const GRY=new THREE.MeshStandardMaterial({color:0x6c747c,roughness:.6,metalness:.5});
-const DRK=new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.85});
-const GRN=new THREE.MeshStandardMaterial({color:0x1fb866,roughness:.4,metalness:.3,emissive:0x0c6b36,emissiveIntensity:.8});
-const box=(w,h,d,m,x=0,y=0,z=0,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||scene).add(o);return o};
-const cyl=(r,l,m,p,x,y,z,axis='z')=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,14),m);o.position.set(x,y,z);if(axis==='z')o.rotation.x=Math.PI/2;else if(axis==='x')o.rotation.z=Math.PI/2;o.castShadow=true;p.add(o);return o};
-function between(a,b,w,m,p){const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.BoxGeometry(w,d.length(),w),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;(p||scene).add(o);return o}
-
-// ---------- terreno ----------
-function groundTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#8a7a68';g.fillRect(0,0,512,512);
- for(let i=0;i<9000;i++){const v=R(-1,1);g.fillStyle=`rgba(${v>0?255:70},${v>0?220:40},${v>0?190:25},${Math.abs(v)*.12})`;g.beginPath();g.arc(R(0,512),R(0,512),R(1,9),0,7);g.fill()}
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(24,24);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({map:groundTex(),roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function hill(x,z,r,h,col){const g=new THREE.IcosahedronGeometry(r,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setY(i,y<0?0:y*h/r*(1+.12*Math.sin(p.getX(i)*.3+p.getZ(i)*.2)));}g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,roughness:1,flatShading:true}));m.position.set(x,0,z);m.receiveShadow=true;scene.add(m)}
-[[-90,-120,60,34,0x3f6b3a],[40,-150,70,42,0x4b7a43],[170,-90,60,30,0x3f6b3a],[-170,-70,55,30,0x44703d],[220,-20,50,24,0x3f6b3a]].forEach(a=>hill(...a));
-
-
-const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(),_p=new THREE.Vector3(),_c=new THREE.Color();
-// ===== ambiente de mina =====
-const OCH=[0x9c5a38,0x7d4630,0xb0773f,0x6b6055,0x8a4a2c,0xa86a45,0x6f4a38];
-function terraces(cx,cz,r0,n,th){const g=new THREE.Group();for(let k=0;k<n;k++){const rb=r0-k*(r0*.9/n),rt=rb-th*.55;const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,th,28,1),new THREE.MeshStandardMaterial({color:OCH[k%OCH.length],roughness:1,flatShading:true}));
- const p=c.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i));const f=1+.07*Math.sin(a*5+k)+.04*Math.sin(a*13+k*2);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)}c.geometry.computeVertexNormals();
- c.position.set(cx,k*th+th/2,cz);c.scale.set(1.5,1,1);c.receiveShadow=true;g.add(c)}scene.add(g)}
-terraces(-30,-150,95,8,9);terraces(120,-135,70,7,8);terraces(-170,-100,60,6,8);
-// estrada de acesso dos caminhões
-const roadTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#5b4c42';g.fillRect(0,0,256,256);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${R(0,1)>.5?200:30},${R(0,1)>.5?160:30},${R(0,1)>.5?120:30},.12)`;g.fillRect(R(0,256),R(0,256),R(1,3),R(1,3))}
- g.fillStyle='rgba(20,15,12,.35)';g.fillRect(70,0,28,256);g.fillRect(158,0,28,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,1);t.colorSpace=THREE.SRGBColorSpace;return t})();
-const road=new THREE.Mesh(new THREE.PlaneGeometry(500,13),new THREE.MeshStandardMaterial({map:roadTex,roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.03,30);road.receiveShadow=true;scene.add(road);
-for(const dz of[-7,7]){const b=new THREE.Mesh(new THREE.BoxGeometry(500,1.1,1.6),new THREE.MeshStandardMaterial({color:0x7a5a44,roughness:1}));b.position.set(0,.5,30+dz);b.castShadow=b.receiveShadow=true;scene.add(b)}
-// caminhão fora-de-estrada
-const truck=new THREE.Group();{const TY=new THREE.MeshStandardMaterial({color:0xe9b319,roughness:.55,metalness:.3}),TD=new THREE.MeshStandardMaterial({color:0x22262b,roughness:.8});
- box(11,1.3,5,TD,0,2.2,0,truck);box(7,.4,5.4,TY,-1,3.2,0,truck);
- const bed=box(8,2.6,5.2,TY,-1.8,4.4,0,truck);bed.rotation.z=-.1;const load=box(7.4,.7,4.6,new THREE.MeshStandardMaterial({color:0x7a2f18,roughness:1}),-1.9,5.8,0,truck);load.rotation.z=-.1;
- box(3.2,3,5.4,TY,4.6,4.3,0,truck);box(.2,1.3,4.6,new THREE.MeshStandardMaterial({color:0x1d2a3a,roughness:.15,metalness:.6}),6.25,4.9,0,truck);box(3.6,.3,5.6,TD,4.6,5.9,0,truck);
- for(const x of[-3.6,-1.2,4.4])for(const z of[-2.8,2.8]){const w=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,1.4,20),TD);w.rotation.x=Math.PI/2;w.position.set(x,1.7,z);w.castShadow=true;truck.add(w);const h=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,1.5,12),new THREE.MeshStandardMaterial({color:0x9aa0a6,metalness:.7,roughness:.4}));h.rotation.x=Math.PI/2;h.position.set(x,1.7,z);truck.add(h)}}
-truck.position.set(-80,0,28);scene.add(truck);let truckDir=1;
-// escavadeira
-const exc=new THREE.Group();{const EY=new THREE.MeshStandardMaterial({color:0xe9b319,roughness:.55,metalness:.3}),ED=new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.9});
- box(7,1.4,2,ED,0,.7,2.6,exc);box(7,1.4,2,ED,0,.7,-2.6,exc);box(6,1,5,ED,0,1.5,0,exc);
- const top=new THREE.Group();top.position.y=2;exc.add(top);box(5,2.5,4,EY,-.5,1.3,0,top);box(2,2,2.4,new THREE.MeshStandardMaterial({color:0x1d2a3a,roughness:.15,metalness:.6}),1.7,2,.9,top);box(2.5,1.8,3.6,EY,-3.2,1,0,top);
- const b1=box(7,.7,.8,EY,5,2.4,0,top);b1.rotation.z=.5;const b2=box(5,.6,.7,EY,9.6,3.9,0,top);b2.rotation.z=-.7;box(2,1.6,2.6,ED,12.2,2.3,0,top);exc.userData.top=top}
-exc.position.set(-62,0,-32);exc.rotation.y=.5;scene.add(exc);
-// instalações: casa de controle, contêineres, tanque
-box(9,3.4,5,new THREE.MeshStandardMaterial({color:0xcfd2d6,roughness:.8}),-58,1.7,-12);box(9.4,.4,5.4,new THREE.MeshStandardMaterial({color:0x5b636b}),-58,3.6,-12);box(7,1,.1,new THREE.MeshStandardMaterial({color:0x1d2a3a,roughness:.2,metalness:.5}),-58,2.2,-9.45);
-[[0x2f5d7a,-48,-24],[0xb6b9bd,-48,-29],[0x7a2f2f,-44,-24]].forEach(([c,x,z])=>box(6,2.6,2.5,new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:.2}),x,1.3,z));
-cyl(2.4,6,new THREE.MeshStandardMaterial({color:0xbfc3c8,roughness:.5,metalness:.4}),scene,-70,3,-16,'y');
-// pedras e árvores
-const stones=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),220);
-for(let i=0;i<220;i++){const x=R(-110,110),z=R(-20,60);if(Math.abs(z-30)<8||(z>-6&&z<8&&x>-30&&x<30))continue;_s.setScalar(R(.3,1.1));_e.set(R(0,6),R(0,6),0);_q.setFromEuler(_e);_m.compose(_p.set(x,.2,z),_q,_s.multiplyScalar(1));stones.setMatrixAt(i,_m);stones.setColorAt(i,new THREE.Color().setHSL(R(.02,.08),R(.2,.5),R(.2,.38)))}
-scene.add(stones);
-const trees=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),260);
-for(let i=0;i<260;i++){const x=R(-200,260),z=-R(60,115);_s.set(R(2,3.6),R(3,6),R(2,3.6));_q.identity();_m.compose(_p.set(x,_s.y*.8,z),_q,_s);trees.setMatrixAt(i,_m);trees.setColorAt(i,new THREE.Color().setHSL(R(.24,.33),R(.4,.6),R(.16,.26)))}
-scene.add(trees);
-// nuvens
-function blob(){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
- for(let i=0;i<46;i++){const x=R(40,216),y=R(40,92)+Math.sin(x*.05)*6,r=R(14,40)*(1-Math.abs(x-128)/220),gr=g.createRadialGradient(x,y,1,x,y,r);const b=Math.round(R(225,255));gr.addColorStop(0,`rgba(${b},${b},${Math.min(255,b+3)},.55)`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,128)}
- const gb=g.createLinearGradient(0,60,0,110);gb.addColorStop(0,'rgba(120,135,155,0)');gb.addColorStop(1,'rgba(120,135,155,.28)');g.globalCompositeOperation='source-atop';g.fillStyle=gb;g.fillRect(0,0,256,128);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-const cloudTex=blob(),clouds=[];for(let i=0;i<22;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,opacity:R(.7,.95),fog:false,depthWrite:false}));const w=R(110,230);sp.scale.set(w,w*.42,1);sp.position.set(R(-380,380),R(55,150),-R(140,330));scene.add(sp);clouds.push(sp)}
-// poeira
-function dustTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(150,100,70,.5)');gr.addColorStop(1,'rgba(150,100,70,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
-const dTex=dustTex(),dust=[];for(let i=0;i<70;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dTex,transparent:true,opacity:0,depthWrite:false}));sp.userData={age:R(0,3),vx:0,vy:0,vz:0,x:0,z:0,y:0,on:false};scene.add(sp);dust.push(sp)}
-// ---------- correia principal ----------
-const BX=-40,BY=1.0,L=40,TH=Math.atan2(8.6,38),CT=Math.cos(TH),ST=Math.sin(TH);
-const belt=new THREE.Group();belt.position.set(BX,BY,0);belt.rotation.z=TH;scene.add(belt);
-box(L,.14,2.5,DRK,L/2,0,0,belt);                                  // correia
-box(L,.5,.08,GRY,L/2,.28,1.3,belt);box(L,.5,.08,GRY,L/2,.28,-1.3,belt); // saias
-box(L,.22,.22,YEL,L/2,-.55,1.55,belt);box(L,.22,.22,YEL,L/2,-.55,-1.55,belt); // longarinas
-box(L,.12,.12,YEL,L/2,-.45,0,belt);
-const roll=new THREE.CylinderGeometry(.13,.13,.9,10);
-for(let u=1;u<L;u+=2){const g=new THREE.Group();g.position.set(u,0,0);belt.add(g);
- for(const s of[-1,0,1]){const r=new THREE.Mesh(roll,GRY);r.rotation.x=Math.PI/2+(s*.5);r.position.set(0,-.14-(s?0:.1)+(s?.0:0),s*.95);r.rotation.x=Math.PI/2+s*.0;r.scale.set(1,s?1:1.15,1);r.rotation.z=0;g.add(r);r.rotation.x=Math.PI/2;r.rotation.y=0;}
- for(const s of[-1,1]){box(.12,.55,.1,YEL,0,-.4,s*1.55,g);}box(.1,.1,3.2,YEL,0,-.62,0,g)}
-// treliça + pilares
-for(let u=0;u<=L;u+=4){const a=new THREE.Vector3(u,-.55,1.55),b=new THREE.Vector3(u+4,-.1,1.55);if(u<L)for(const z of[-1.55,1.55])between(new THREE.Vector3(u,-.6,z),new THREE.Vector3(u+2,-.15,z),.07,YEL,belt)}
-for(let u=3;u<L;u+=9){const wx=BX+u*CT,wy=BY+u*ST-.7;const h=wy;for(const z of[-1.9,1.9]){box(.28,h,.28,GRY,wx,h/2,z)}box(.3,.3,4.1,YEL,wx,wy,0);box(1.3,.25,4.6,GRY,wx,.12,0);
- between(new THREE.Vector3(wx,.2,-1.9),new THREE.Vector3(wx,wy-.1,1.9),.1,YEL);between(new THREE.Vector3(wx,.2,1.9),new THREE.Vector3(wx,wy-.1,-1.9),.1,YEL)}
-// tambor/cauda
-cyl(.5,2.6,GRY,belt,0,-.1,0);box(2,1.6,3.4,YEL,-1.2,-.2,0,belt);
-// cobertura leve nas laterais (corrimão)
-for(let u=0;u<=L;u+=3){for(const z of[-1.75,1.75]){box(.06,1.0,.06,YEL,0,0,0,belt).position.set(u,.65,z)}}
-box(L,.06,.06,YEL,L/2,1.15,1.75,belt);box(L,.06,.06,YEL,L/2,1.15,-1.75,belt);
-
-// ---------- minério sobre a correia ----------
-const NR=1100,rockGeo=new THREE.DodecahedronGeometry(.32,0);
-const rocks=new THREE.InstancedMesh(rockGeo,new THREE.MeshStandardMaterial({roughness:.9,metalness:.15,flatShading:true}),NR);rocks.castShadow=true;belt.add(rocks);
-const rU=new Float32Array(NR),rV=new Float32Array(NR),rH=new Float32Array(NR),rS=new Float32Array(NR),rLot=new Int32Array(NR),rM=new Float32Array(NR),rRot=new Float32Array(NR*3);
-let rainV=0,flowV=1,paused=false,boomAng=0,boomTarget=0;
-const lots=[];let curLot=null,lotId=400,lotTimer=0,orig=9;
-function newLot(){lotId++;const base=orig+R(-1.6,1.6)+(Math.random()<.18?R(-2.5,2.5):0)+ rainV*1.2;
- curLot={id:lotId,m:clamp(base,4.8,14),m1:0,n1:0,m2:0,n2:0,pile:-1,reason:''};lots.push(curLot);if(lots.length>40)lots.shift();return curLot}
-const lotById=id=>lots.find(l=>l.id===id);
-function colorFor(m){const t=clamp((m-5)/9,0,1);return _c.setRGB(.5-.27*t,.2-.12*t,.12-.07*t)}
-function setRock(i){_e.set(rRot[i*3],rRot[i*3+1],rRot[i*3+2]);_q.setFromEuler(_e);_s.set(rS[i]*1.1,rS[i]*.8,rS[i]);_p.set(rU[i],.07+rH[i],rV[i]);_m.compose(_p,_q,_s);rocks.setMatrixAt(i,_m)}
-function spawn(i,u){rU[i]=u;rV[i]=R(-1.05,1.05);const e=1-Math.pow(rV[i]/1.15,2);rH[i]=R(0,.55)*e+.05;rS[i]=R(.55,1.25);rRot[i*3]=R(0,6);rRot[i*3+1]=R(0,6);rRot[i*3+2]=R(0,6);
- rLot[i]=curLot.id;rM[i]=curLot.m;rocks.setColorAt(i,colorFor(curLot.m).offsetHSL(0,0,R(-.04,.04)));setRock(i)}
-newLot();for(let i=0;i<NR;i++)spawn(i,R(0,L));rocks.instanceColor.needsUpdate=true;
-
-// ---------- sensores ----------
-const SU=[9,30];const sensorG=[];
-const beamMat=new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide});
-function labelSprite(){const c=document.createElement('canvas');c.width=320;c.height=96;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.userData={c,t};s.renderOrder=10;return s}
-function drawLabel(s,l1,l2,col='#4ade80'){const c=s.userData.c,g=c.getContext('2d');g.clearRect(0,0,320,96);g.fillStyle='rgba(13,17,23,.88)';g.beginPath();g.roundRect(4,4,312,88,14);g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();g.fillStyle='#9fb1c3';g.font='20px sans-serif';g.textAlign='center';g.fillText(l2,160,34);g.fillStyle=col;g.font='bold 40px sans-serif';g.fillText(l1,160,78);s.userData.t.needsUpdate=true}
-SU.forEach((u,k)=>{const g=new THREE.Group();g.position.set(u,0,0);belt.add(g);
- for(const z of[-1.9,1.9])box(.22,3.3,.22,YEL,0,1.4,z,g);box(.3,.3,4.1,YEL,0,3.0,0,g);
- box(.9,.55,.9,GRN,0,2.55,0,g);box(.5,.25,.5,GRY,0,2.2,0,g);
- const cone=new THREE.Mesh(new THREE.ConeGeometry(1.1,2.0,24,1,true),beamMat);cone.position.set(0,1.2,0);g.add(cone);
- const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.1,32),new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.4;g.add(ring);
- const lab=labelSprite();lab.scale.set(4.4,1.3,1);lab.position.set(0,4.4,0);g.add(lab);
- sensorG.push({g,cone,ring,lab,val:9,id:k})});
-// pequenos sensores indutivos de referência (verdes) nos roletes
-for(let u=4;u<L;u+=9)box(.12,.28,.12,GRN,0,0,0,belt).position.set(u,-.5,-1.55);
-
-// ---------- empilhadeira (stacker) e pilhas ----------
-const HX=BX+L*CT,HY=BY+L*ST;
-const PX=HX+1.8,PY=HY-1.4;
-box(.1,.1,.1,GRY,0,0,0).visible=false;
-// calha de descarga + torre
-box(2.2,1.6,2.8,YEL,HX+.6,HY-.8,0);box(.9,3,.9,GRY,HX+.6,HY-2.5,0);
-for(const [dx,dz] of[[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4],[1.4,1.4]]){between(new THREE.Vector3(PX+dx*1.2,0,dz*1.2),new THREE.Vector3(PX+dx*.4,PY-.5,dz*.4),.2,YEL)}
-box(3.2,.3,3.2,YEL,PX,PY-.5,0);box(4.2,.3,4.2,GRY,PX,.15,0);
-const boom=new THREE.Group();boom.position.set(PX,PY,0);scene.add(boom);
-const BL=15;box(BL,.25,1.6,DRK,BL/2,0,0,boom);box(BL,.5,.08,YEL,BL/2,.25,.85,boom);box(BL,.5,.08,YEL,BL/2,.25,-.85,boom);
-box(BL,.2,.2,YEL,BL/2,-.35,.9,boom);box(BL,.2,.2,YEL,BL/2,-.35,-.9,boom);
-for(let u=1;u<BL;u+=2.5){between(new THREE.Vector3(u,-.35,.9),new THREE.Vector3(u+1.25,-.05,0),.07,YEL,boom);between(new THREE.Vector3(u,-.35,-.9),new THREE.Vector3(u+1.25,-.05,0),.07,YEL,boom)}
-box(2,1.2,2,YEL,0,.2,0,boom);cyl(.35,1.8,GRY,boom,BL,0,0);box(1.2,.8,1.4,YEL,BL-.3,-.7,0,boom);
-
-// ===== empilhadeira detalhada (referência foto) =====
-const RUST=new THREE.MeshStandardMaterial({color:0x8e3f20,roughness:.7,metalness:.35});
-const GLS=new THREE.MeshStandardMaterial({color:0x1d2a3a,roughness:.15,metalness:.6});
-function rails(w,d,y,p,x0=0,z0=0,step=1.2){const per=[];for(let x=-w/2;x<=w/2+.01;x+=step){per.push([x,-d/2],[x,d/2])}
- for(let z=-d/2+step;z<d/2-.01;z+=step){per.push([-w/2,z],[w/2,z])}
- per.forEach(([x,z])=>box(.06,1,.06,YEL,x0+x,y+.5,z0+z,p));
- box(w,.06,.06,YEL,x0,y+1,z0+d/2,p);box(w,.06,.06,YEL,x0,y+1,z0-d/2,p);box(.06,.06,d,YEL,x0-w/2,y+1,z0,p);box(.06,.06,d,YEL,x0+w/2,y+1,z0,p)}
-// casa giratória + plataformas
-box(6,.25,5.4,RUST,-1,-.95,0,boom);rails(6,5.4,-.9,boom,-1,0);
-box(4.2,2.8,3.6,YEL,-1.2,.55,0,boom);box(4.3,.2,3.7,RUST,-1.2,2,0,boom);
-box(2.4,1.6,2.6,YEL,-.4,2.9,0,boom);box(2.45,.9,2.65,GLS,-.4,3,0,boom);
-box(2.4,.18,2.9,RUST,-.4,3.8,0,boom);rails(3,3.4,2.05,boom,-1.2,0,1.5);
-// cabine do operador (lateral, janelas)
-box(1.6,1.4,1.5,YEL,-3.4,1.1,2.5,boom);box(1.65,.7,1.55,GLS,-3.4,1.2,2.5,boom);box(2,.15,1.9,RUST,-3.4,1.9,2.5,boom);
-// torres de escada
-box(.5,5.5,.5,RUST,-2.6,2.2,-2,boom);box(.5,5.5,.5,RUST,.3,2.2,-2,boom);between(new THREE.Vector3(-2.6,-.5,-2),new THREE.Vector3(.3,5,-2),.08,YEL,boom);
-// contrapeso
-box(5,3,3.2,RUST,-8,-.4,0,boom);box(5.2,.3,3.4,YEL,-8,1.2,0,boom);
-box(6,.25,.25,YEL,-5,-.6,1.3,boom);box(6,.25,.25,YEL,-5,-.6,-1.3,boom);
-// mastro em A e tirantes
-const m1=new THREE.Vector3(-1,2.4,1.4),m2=new THREE.Vector3(-1,2.4,-1.4),top=new THREE.Vector3(1,9.5,0);
-between(m1,top,.22,YEL,boom);between(m2,top,.22,YEL,boom);box(.8,.5,1,RUST,1,9.6,0,boom);
-[5,9,13.2].forEach(u=>{between(top,new THREE.Vector3(u,.1,.85),.04,GRY,boom);between(top,new THREE.Vector3(u,.1,-.85),.04,GRY,boom)});
-between(top,new THREE.Vector3(-8,1.2,0),.06,GRY,boom);
-// corpo da lança (caixão) e guarda-corpos
-box(BL,.9,1.8,RUST,BL/2,-.75,0,boom);
-for(let u=2;u<BL;u+=1.5)for(const z of[-1,1]){box(.06,1,.06,YEL,0,.25,0,boom).position.set(u,.6,z*.95)}
-box(BL,.06,.06,YEL,BL/2,1.1,.95,boom);box(BL,.06,.06,YEL,BL/2,1.1,-.95,boom);box(BL,.05,.05,YEL,BL/2,.8,.95,boom);box(BL,.05,.05,YEL,BL/2,.8,-.95,boom);
-// polia da cabeça
-const dr=cyl(.8,1.5,RUST,boom,BL+.2,.1,0);dr.scale.set(1,1,1);
-box(.15,1.6,.15,YEL,BL+1,.6,.8,boom);box(.15,1.6,.15,YEL,BL+1,.6,-.8,boom);box(.12,.12,1.7,YEL,BL+1,1.4,0,boom);
-// operador com capacete
-const op=new THREE.Group();op.position.set(BL-4,.15,1.05);boom.add(op);
-box(.35,.8,.25,new THREE.MeshStandardMaterial({color:0x6aa86a}),0,.4,0,op);
-const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),new THREE.MeshStandardMaterial({color:0xe9c8a0}));hd.position.y=.95;op.add(hd);
-const hm=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8,0,6.28,0,1.5),new THREE.MeshStandardMaterial({color:0xf5f5f5}));hm.position.y=1;op.add(hm);
-// postes de iluminação
-function lamp(x,z){const m=new THREE.MeshStandardMaterial({color:0x777f86,metalness:.6,roughness:.5});box(.14,9,.14,m,x,4.5,z);const c=new THREE.Mesh(new THREE.TorusGeometry(.8,.06,6,14,Math.PI),m);c.position.set(x+.8,9,z);scene.add(c);box(.5,.2,.3,new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffe9a0,emissiveIntensity:.6}),x+1.6,9,z)}
-
-// minério na lança
-const brk=[];for(let i=0;i<70;i++){const m=new THREE.Mesh(rockGeo,new THREE.MeshStandardMaterial({color:0x8a3519,roughness:.9,flatShading:true}));m.scale.setScalar(R(.5,.9));m.userData.u=R(0,BL);m.userData.z=R(-.5,.5);boom.add(m);brk.push(m)}
-// cabos de sustentação
-const mast=box(.5,7,.5,YEL,PX,PY+3.4,0);between(new THREE.Vector3(PX,PY+6.8,0),new THREE.Vector3(PX+BL,PY+.1,.8),.04,GRY);between(new THREE.Vector3(PX,PY+6.8,0),new THREE.Vector3(PX+BL,PY+.1,-.8),.04,GRY);
-mast.visible=false;
-boom.userData.cables=[];
-const PILES=[{n:'A',nm:'Embarque',lim:8.5,ang:.85,col:'#4ade80',ship:.35},{n:'B',nm:'Intermediária',lim:10.5,ang:0,col:'#fbbf24',ship:.12},{n:'C',nm:'Drenagem',lim:99,ang:-.85,col:'#f87171',ship:.0}];
-const PR=14,VMAX=105;
-// ---- texturas procedurais do minério (tileáveis) ----
-function tileNoise(S,seed,f0,octs,gain){const out=new Float32Array(S*S);let amp=1,tot=0,rs=seed;const rnd=()=>{rs=(rs*1664525+1013904223)>>>0;return rs/4294967296};
- for(let o=0;o<octs;o++){const f=f0<<o,L=new Float32Array(f*f);for(let k=0;k<L.length;k++)L[k]=rnd();const st=f/S;
-  for(let y=0;y<S;y++){const fy=y*st,y0=Math.floor(fy),ty=fy-y0,sy=ty*ty*(3-2*ty),ya=y0%f,yb=(y0+1)%f;
-   for(let x=0;x<S;x++){const fx=x*st,x0=Math.floor(fx),tx=fx-x0,sx=tx*tx*(3-2*tx),xa=x0%f,xb=(x0+1)%f;
-    const a=L[ya*f+xa],b=L[ya*f+xb],c=L[yb*f+xa],d=L[yb*f+xb];out[y*S+x]+=amp*(a+(b-a)*sx+(c-a)*sy*(1-sx)+(d-b)*sx*sy+ (c-a)*0)}}
-  tot+=amp;amp*=gain}
- for(let k=0;k<out.length;k++)out[k]/=tot;return out}
-function makePileTextures(){const S=512,H=tileNoise(S,1234,8,5,.62),B=tileNoise(S,777,3,3,.5);
- const cc=document.createElement('canvas');cc.width=cc.height=S;const cx=cc.getContext('2d'),ci=cx.createImageData(S,S);
- const nc=document.createElement('canvas');nc.width=nc.height=S;const nx=nc.getContext('2d'),ni=nx.createImageData(S,S);
- let rs=99;const rnd=()=>{rs=(rs*1664525+1013904223)>>>0;return rs/4294967296};
- for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=y*S+x,h=H[k],b=B[k],sp=rnd();
-  const v=.62+.5*(h-.5)+.45*(b-.5)+(sp<.07?-.22:sp>.95?.14:0)+(rnd()-.5)*.16;
-  const warm=(b-.5)*.18+(h-.5)*.08;
-  ci.data[k*4]=Math.max(0,Math.min(255,255*v*(1+warm*.6)));ci.data[k*4+1]=Math.max(0,Math.min(255,255*v*(1-warm*.9)));ci.data[k*4+2]=Math.max(0,Math.min(255,255*v*(1-warm*1.3)));ci.data[k*4+3]=255;
-  const xl=H[y*S+(x+S-1)%S],xr=H[y*S+(x+1)%S],yu=H[((y+S-1)%S)*S+x],yd=H[((y+1)%S)*S+x];
-  let dx=(xl-xr)*5.5,dy=(yu-yd)*5.5;const il=1/Math.hypot(dx,dy,1);
-  ni.data[k*4]=(dx*il*.5+.5)*255;ni.data[k*4+1]=(dy*il*.5+.5)*255;ni.data[k*4+2]=(il*.5+.5)*255;ni.data[k*4+3]=255}
- cx.putImageData(ci,0,0);nx.putImageData(ni,0,0);
- const mk=(c,rep,cs)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(cs)t.colorSpace=THREE.SRGBColorSpace;return t};
- return{map:mk(cc,2.5,true),nrm:mk(nc,6,false)}}
-const PT=makePileTextures();
-const pileMat=new THREE.MeshStandardMaterial({roughness:.95,metalness:.02,flatShading:false,map:PT.map,normalMap:PT.nrm,normalScale:new THREE.Vector2(1.1,1.1),vertexColors:true});
-// ruído suave de baixa frequência (value noise 2D periódico em theta)
-const _h=(a,b,s)=>{const v=Math.sin(a*127.1+b*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};
-function vn(x,y,s){const x0=Math.floor(x),y0=Math.floor(y),tx=x-x0,ty=y-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);const a=_h(x0,y0,s),b=_h(x0+1,y0,s),c=_h(x0,y0+1,s),d=_h(x0+1,y0+1,s);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}
-function pileShape(i,s,th){ // s 0..1 radial normalizado, devolve {x,y,z,streak}
- const ca=Math.cos(th),sa=Math.sin(th);
- // raio da base varia com o ângulo (frequências baixas, periódico)
- const rb=1+.16*(vn(ca*1.3+3,sa*1.3+3,i+1)-.5)*2+.07*(vn(ca*2.6+9,sa*2.6+9,i+5)-.5)*2;
- const e=.14,pk=(Math.sqrt(s*s+e*e)-e)/(Math.sqrt(1+e*e)-e);let h=1-pk;
- h=Math.pow(Math.max(h,0),1.04);
- // ondulações de deslizamento e relevo multi-oitava
- const px=ca*s*rb,pz=sa*s*rb;
- const n=(vn(px*2.2+11,pz*2.2+7,i)-.5)*.14+(vn(px*4.5+5,pz*4.5+2,i+2)-.5)*.07+(vn(px*8+1,pz*8+9,i+3)-.5)*.03;
- const gul=(vn(ca*5+20,sa*5+20,i+7)-.5)*2; // ravinas radiais
- const fall=Math.sin(Math.min(1,s)*Math.PI)*.5;
- const hv=Math.max(0,h*(1+n*1.3)+gul*.035*fall*(1-s*.3)+ (s>.82?(1-s)*0:0));
- const y=s>=1?-.01:hv-.004;
- return{x:px,y:y,z:pz,streak:gul}}
-function buildPileGeo(i){const NR=56,NA=160,pos=[],col=[],uv=[],idx=[];
- for(let j=0;j<=NR;j++){const s=Math.pow(j/NR,.85);for(let a=0;a<=NA;a++){const th=a/NA*Math.PI*2,q=pileShape(i,s,th);pos.push(q.x,q.y,q.z);uv.push(q.x*.5+.5,q.z*.5+.5);
-  const gl=(vn(Math.cos(th)*7+40,Math.sin(th)*7+40,i+9)-.5)*2,lv=1+gl*.16*Math.min(1,s*1.6)*(.4+.6*s)+ (s>.78?-.08*(s-.78)/.22:0);
-  const fine=1+(vn(th*3,s*5,i+4)-.5)*.14;col.push(lv*fine,lv*fine*(1+gl*.02),lv*fine*(1+gl*.04))}}
- for(let j=0;j<NR;j++)for(let a=0;a<NA;a++){const A=j*(NA+1)+a,B=A+NA+1;idx.push(A,A+1,B,A+1,B+1,B)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
- // normais com tangente: normalMap precisa de tangentes derivadas de uv (derivadas de tela) - ok no three
- return g}
-function buildRocks(p,i){const N=110,rg=new THREE.IcosahedronGeometry(1,1),rp=rg.attributes.position;
- for(let k=0;k<rp.count;k++){const x=rp.getX(k),y=rp.getY(k),z=rp.getZ(k),f=1+.28*(Math.sin(x*3.1+y*2.3)+Math.cos(z*3.7-x*1.9))*.5;rp.setXYZ(k,x*f*1.15,y*f*.7,z*f)}rg.computeVertexNormals();
- const rm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,flatShading:true});
- const im=new THREE.InstancedMesh(rg,rm,N),d=new THREE.Object3D(),c=new THREE.Color();
- for(let k=0;k<N;k++){const th=Math.random()*Math.PI*2;let s=Math.min(1.28,.25+Math.pow(Math.random(),.6)*1.05);const big=Math.random()<.14;
-  const q=pileShape(i,Math.min(s,1),th),ex=s>1?s:1;const sz=(big?.05+Math.random()*.04:.014+Math.pow(Math.random(),2)*.04);
-  d.position.set(q.x*ex,Math.max(0,q.y)+sz*.25,q.z*ex);d.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);d.scale.set(sz*(.8+Math.random()*.6),sz*(.7+Math.random()*.5),sz*(.8+Math.random()*.6));d.updateMatrix();im.setMatrixAt(k,d.matrix);
-  const t=Math.random();c.setRGB(.5+.35*t,.2+.12*t-.05*Math.random(),.13+.1*t);if(Math.random()<.25){const g=.22+Math.random()*.2;c.setRGB(g*1.1,g*.8,g*.7)}im.setColorAt(k,c)}
- im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;p.mesh.add(im);p.rocks=im}
-PILES.forEach((p,i)=>{p.v=[40,34,26][i];p.m=[7.6,9.4,11.8][i];p.cx=PX+PR*Math.cos(p.ang);p.cz=-PR*Math.sin(p.ang);
- const g=buildPileGeo(i);
- p.mesh=new THREE.Mesh(g,pileMat.clone());p.mesh.position.set(p.cx,0,p.cz);p.mesh.castShadow=true;p.mesh.receiveShadow=true;scene.add(p.mesh);buildRocks(p,i);
- p.lab=labelSprite();p.lab.scale.set(5,1.5,1);scene.add(p.lab);
- const pl=new THREE.Mesh(new THREE.RingGeometry(5.4,5.7,48),new THREE.MeshBasicMaterial({color:p.col,transparent:true,opacity:.6,side:THREE.DoubleSide}));pl.rotation.x=-Math.PI/2;pl.position.set(p.cx,.05,p.cz);scene.add(pl);
- // sensores de pilha (sonda enterrada / poste)
- box(.1,3,.1,GRY,p.cx+6.2,1.5,p.cz);const pb=box(.5,.35,.5,GRN,p.cx+6.2,3.1,p.cz);p.plab=labelSprite();p.plab.scale.set(4.4,1.3,1);p.plab.position.set(p.cx+6.2,4.7,p.cz);scene.add(p.plab);});
-function pileRadius(p){return Math.cbrt(Math.max(p.v,1)/.785)}
-function colorPile(p){const t=clamp((p.m-5)/9,0,1);p.mesh.material.color.setRGB(.8-.46*t,.3-.18*t,.17-.1*t);p.mesh.material.roughness=.95-.38*t;p.mesh.material.normalScale.setScalar(1.1-.3*t);if(p.rocks){const k=1-.35*t;p.rocks.material.color.setRGB(k,k,k);p.rocks.material.roughness=.92-.3*t}}
-
-// ---------- marcadores de localização dos sensores ----------
-const markers=[],mkMat=new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:.95,depthTest:false}),mkLine=new THREE.LineBasicMaterial({color:0x4ade80,transparent:true,opacity:.7,depthTest:false});
-function addMarker(wp,h,txt){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.ConeGeometry(.55,1.3,4),mkMat);c.rotation.x=Math.PI;c.renderOrder=20;g.add(c);
- const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-.65,0),new THREE.Vector3(0,-h,0)]),mkLine);ln.renderOrder=20;g.add(ln);
- const sp=labelSprite();sp.scale.set(2.6,1,1);sp.position.y=1.4;sp.material.depthTest=false;g.add(sp);drawLabel(sp,txt,'SENSOR','#4ade80');
- g.position.copy(wp);g.position.y+=h;g.userData.y0=g.position.y;scene.add(g);markers.push(g)}
-scene.updateMatrixWorld(true);
-sensorG.forEach((s,i)=>{const w=new THREE.Vector3();s.g.getWorldPosition(w);w.y+=2.5;addMarker(w,5.2,'S'+(i+1))});
-PILES.forEach(p=>addMarker(new THREE.Vector3(p.cx+6.2,3.4,p.cz),4.6,'SP-'+p.n));
-let flash=0,mkOn=true;
-// queda de minério
-const NP=320,fall=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.16,0),new THREE.MeshStandardMaterial({color:0x7a2f18,roughness:.9,flatShading:true}),NP);scene.add(fall);
-const fp=[];for(let i=0;i<NP;i++)fp.push({x:0,y:-9,z:0,vy:0,vx:0,vz:0,on:false});
-// poeira (estimativa de umidade → menos poeira quando úmido)
-// chuva
-const NRN=2500,rg=new THREE.BufferGeometry(),rp=new Float32Array(NRN*6);for(let i=0;i<NRN;i++){const x=R(-70,60),y=R(0,50),z=R(-50,50);rp.set([x,y,z,x-.15,y-1.4,z],i*6)}
-rg.setAttribute('position',new THREE.BufferAttribute(rp,3));const rainL=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xbcd0e0,transparent:true,opacity:.55}));rainL.visible=false;scene.add(rainL);
-
-// ---------- estado e UI ----------
-
-const hist1=[],hist2=[];let s1=9,s2=9,lastS1Lot=0,lastS2Lot=0;
-$('rain').oninput=e=>{rainV=e.target.value/100;$('rv').textContent=e.target.value+'%'};
-$('flow').oninput=e=>{flowV=e.target.value/100;$('fv').textContent=e.target.value+'%'};
-$('orig').oninput=e=>{orig=e.target.value/10;$('ov').textContent=orig.toFixed(1).replace('.',',')+'%'};
-$('tgl').onclick=()=>{const d=$('side').style;d.display=d.display==='none'?'block':'none'};if(innerWidth<900)$('side').style.display='none';
-$('loc').onclick=()=>{mkOn=true;$('mkb').classList.add('on');flash=5;const v=VIEWS.sensores;tween={t:0,p0:camera.position.clone(),t0:controls.target.clone(),p1:new THREE.Vector3(...v[0]),t1:new THREE.Vector3(...v[1])}};
-$('mkb').onclick=e=>{mkOn=!mkOn;e.target.classList.toggle('on',mkOn)};
-$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Retomar':'Pausar'};
-const VIEWS={geral:[[-6,24,60],[8,3,0]],correia:[[-22,10,20],[-24,5.5,0]],pilhas:[[PX+4,14,34],[PX+11,2,0]],maquina:[[PX+20,5,13],[PX+8,5,0]],sensores:[[-4,30,58],[8,4,0]]};let tween=null;
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-v]').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=VIEWS[b.dataset.v];tween={t:0,p0:camera.position.clone(),t0:controls.target.clone(),p1:new THREE.Vector3(...v[0]),t1:new THREE.Vector3(...v[1])}});
-const f1=x=>x.toFixed(1).replace('.',',');
-function readSensor(u){let sum=0,n=0,near=1e9,lid=0;for(let i=0;i<NR;i++){const d=Math.abs(rU[i]-u);if(d<1.4){sum+=rM[i];n++}if(d<near){near=d;lid=rLot[i]}}return{m:n?sum/n:null,lot:lid}}
-function decide(lot){const sunDry=1-rainV;const pred=lot.m1+rainV*1.1-sunDry*.25;let k=pred<=PILES[0].lim?0:pred<=PILES[1].lim?1:2,why=`Umidade medida ${f1(lot.m1)}% · prevista após estocagem ${f1(pred)}%`;
- if(PILES[k].v>VMAX*.93){const alt=[0,1,2].filter(j=>j!==k&&PILES[j].v<VMAX*.93&&PILES[j].lim>=pred).sort((a,b)=>PILES[a].lim-PILES[b].lim)[0];if(alt!==undefined){k=alt;why+=' · pilha ideal cheia, realocado'}else if(k<2){k=2;why+=' · pilhas cheias, enviado à drenagem'}}
- if(rainV>.5&&k<2)why+=' · chuva forte: priorizar cobertura';lot.pile=k;lot.reason=why;lot.pred=pred}
-function ui(){
- $('s1').textContent=f1(s1);$('s2').textContent=f1(s2);const a=lotById(lastS1Lot),b=lotById(lastS2Lot);$('s1l').textContent='LT-0'+lastS1Lot;$('s2l').textContent='LT-0'+lastS2Lot;
- $('s1').style.color=s1>PILES[1].lim?'#f87171':s1>PILES[0].lim?'#fbbf24':'#4ade80';$('s2').style.color=s2>PILES[1].lim?'#f87171':s2>PILES[0].lim?'#fbbf24':'#4ade80';
- if(b&&b.pile>=0)$('rec').innerHTML=`<b>LT-0${b.id}</b> → <b style="color:${PILES[b.pile].col}">Pilha ${PILES[b.pile].n} · ${PILES[b.pile].nm}</b><br><span style="opacity:.75">${b.reason}</span>`;
- const rows=lots.filter(l=>l.n1>0).slice(-6).reverse().map(l=>`<tr><td>LT-0${l.id}</td><td>${f1(l.m1)}%</td><td>${l.n2?f1(l.m2)+'%':'—'}</td><td>${l.pile>=0?`<span style="color:${PILES[l.pile].col}">Pilha ${PILES[l.pile].n}</span>`:'—'}</td></tr>`).join('');
- $('lots').innerHTML='<tr><th>Lote</th><th>S1</th><th>S2</th><th>Destino</th></tr>'+rows;
- $('piles').innerHTML=PILES.map(p=>{const ok=p.m<=p.lim,st=p.n==='C'?'<span class="tag warn">Drenando</span>':ok?'<span class="tag ok">Dentro do limite</span>':'<span class="tag bad">Acima do limite</span>';
-  return`<div class="pile"><div class="h"><span><b style="color:${p.col}">Pilha ${p.n}</b> · ${p.nm}</span><span><b>${f1(p.m)}%</b></span></div><div class="h" style="font-size:11px;opacity:.8"><span>${Math.round(p.v)} m³ · limite ${p.lim<99?'≤'+f1(p.lim)+'%':'—'}</span>${st}</div><div class="bar2"><i style="width:${p.v/VMAX*100}%;background:${p.col}"></i></div></div>`}).join('');
- const c=$('chart'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);g.strokeStyle='rgba(255,255,255,.08)';for(let y=0;y<=4;y++){g.beginPath();g.moveTo(0,y*H/4);g.lineTo(W,y*H/4);g.stroke()}
- const plot=(h,col)=>{g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();h.forEach((v,i)=>{const x=i/119*W,y=H-(v-4)/(15-4)*H;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};plot(hist1,'#4ade80');plot(hist2,'#60a5fa');g.fillStyle='#8fa1b3';g.font='10px sans-serif';g.fillText('S1 verde · S2 azul · 4–15%',4,10)}
-// ---------- loop ----------
-const clock=new THREE.Clock();let frames=0,uiT=0,histT=0,lblT=0;
-function step(dt){
- lotTimer+=dt;if(lotTimer>9){lotTimer=0;newLot()}
- const v=3.2*flowV;boomAng+=clamp(boomTarget-boomAng,-.5*dt,.5*dt);boom.rotation.y=boomAng;
- // pilha mais próxima da lança
- let near=-1,nd=.16;PILES.forEach((p,i)=>{const d=Math.abs(p.ang-boomAng);if(d<nd){nd=d;near=i}});
- let disc=0;window.__nearPile=(near>=0&&flowV>0)?{x:PILES[near].cx,z:PILES[near].cz}:null;
- for(let i=0;i<NR;i++){rU[i]+=v*dt;if(rU[i]>L){disc++;rU[i]-=L;if(rU[i]<0)rU[i]=0;spawn(i,rU[i]);continue}setRock(i)}
- rocks.instanceMatrix.needsUpdate=true;if(disc)rocks.instanceColor.needsUpdate=true;
- // sensores
- const r1=readSensor(SU[0]),r2=readSensor(SU[1]);
- if(r1.m!==null){s1+=(r1.m+R(-.12,.12)-s1)*Math.min(1,dt*3);lastS1Lot=r1.lot;const l=lotById(r1.lot);if(l){l.m1=(l.m1*l.n1+s1)/(l.n1+1);l.n1++}}
- if(r2.m!==null){s2+=(r2.m+R(-.12,.12)-s2)*Math.min(1,dt*3);if(r2.lot!==lastS2Lot){lastS2Lot=r2.lot;const l=lotById(r2.lot);if(l&&l.pile<0&&l.n1>0)decide(l)}const l=lotById(lastS2Lot);if(l){l.m2=(l.m2*l.n2+s2)/(l.n2+1);l.n2++;if(l.pile>=0)boomTarget=PILES[l.pile].ang}}
- const dv=disc*.011;if(near>=0&&dv>0){const p=PILES[near],hm=lotById(lastS2Lot-0);const lot=lotById(rLot[0]);// umidade média do que descarrega
-  const m=r2.m!==null?r2.m:s2;p.m=(p.m*p.v+m*dv)/(p.v+dv);p.v+=dv}
- PILES.forEach((p,i)=>{p.v=Math.max(2,p.v-p.ship*dt*(p.v>VMAX*.4?1:.4));
-  const dry=(1-rainV)*.0045+(i===2?.012:0);p.m+=(rainV*.05-dry*(p.m>5.2?1:0))*dt*(p.n==='A'?.8:1);p.m=clamp(p.m,4.6,16);
-  const r=Math.min(pileRadius(p),5.2);p.mesh.scale.set(r,r*.75,r);colorPile(p)});
- // queda
- const tip=new THREE.Vector3(BL,-1,0);boom.localToWorld(tip);
- fp.forEach((q,i)=>{if(!q.on){if(near>=0&&disc>0&&Math.random()<.35){q.on=true;q.x=tip.x+R(-.3,.3);q.y=tip.y;q.z=tip.z+R(-.3,.3);q.vy=-R(0,1.5)}}
-  if(q.on){q.vy-=9.8*dt;q.y+=q.vy*dt;const tgt=near>=0?PILES[near].mesh.scale.y:0;if(q.y<tgt+R(0,.2)){q.on=false;q.y=-9}}
-  _m.compose(_p.set(q.x,q.y,q.z),_q.identity(),_s.setScalar(R(.7,1.3)));fall.setMatrixAt(i,_m)});fall.instanceMatrix.needsUpdate=true;
- brk.forEach(m=>{m.userData.u=(m.userData.u+v*dt)%BL;m.position.set(m.userData.u,.2,m.userData.z)});
-}
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);
- if(tween){tween.t=Math.min(1,tween.t+dt/1.4);const k=tween.t*tween.t*(3-2*tween.t);camera.position.lerpVectors(tween.p0,tween.p1,k);controls.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
- controls.update();
- if(!paused){step(dt);histT+=dt;if(histT>.5){histT=0;hist1.push(s1);hist2.push(s2);if(hist1.length>120){hist1.shift();hist2.shift()}}}
-
- {const tt=performance.now()/1000;clouds.forEach((c,i)=>{c.position.x+=dt*(.8+i%3*.3);if(c.position.x>280)c.position.x=-280});
-  if(!paused){truck.position.x+=truckDir*7*dt;if(truck.position.x>110){truckDir=-1;truck.rotation.y=Math.PI}if(truck.position.x<-110){truckDir=1;truck.rotation.y=0}
-   truck.position.z=truckDir>0?32:28;exc.userData.top.rotation.y=Math.sin(tt*.4)*.7;
-   const nr=window.__nearPile;dust.forEach(d=>{const u=d.userData;if(!u.on){if(nr&&Math.random()<.08){u.on=true;u.age=0;u.x=nr.x+R(-2,2);u.y=R(.5,2);u.z=nr.z+R(-2,2);u.vx=R(.3,1.2);u.vy=R(.3,.9);u.vz=R(-.5,.5)}else{d.material.opacity=0;return}}
-    u.age+=dt;u.x+=u.vx*dt;u.y+=u.vy*dt;u.z+=u.vz*dt;d.position.set(u.x,u.y,u.z);d.scale.setScalar(2+u.age*2.5);d.material.opacity=Math.max(0,.4*(1-u.age/3.5));if(u.age>3.5)u.on=false})}}
- // chuva / céu
- rainL.visible=rainV>.03;if(rainL.visible){const a=rg.attributes.position;rainL.material.opacity=.15+rainV*.5;const n=Math.floor(NRN*rainV);rg.setDrawRange(0,n*2);for(let i=0;i<n;i++){let y=a.getY(i*2)-45*dt;if(y<0)y+=50;a.setY(i*2,y);a.setY(i*2+1,y-1.4)}a.needsUpdate=true}
- sky.visible=rainV<=.4;scene.background=rainV>.4?skyRain:null;SU_.turbidity.value=1.4+rainV*10;scene.fog.color.set(rainV>.4?0x9aa5ae:0xc9d6e0);scene.fog.near=70-rainV*40;sun.intensity=2.6-rainV*1.9;hemi.intensity=1.0-rainV*.3;
- const t=performance.now()/1000;markers.forEach((m,i)=>{m.visible=mkOn;m.position.y=m.userData.y0+Math.sin(t*3+i)*.35;m.scale.setScalar(flash>0?1+.45*Math.abs(Math.sin(t*8)):1)});if(flash>0)flash-=dt;sensorG.forEach((s,i)=>{s.ring.material.opacity=.4+.35*Math.sin(t*4+i);s.ring.scale.setScalar(1+.12*Math.sin(t*4+i));beamMat.opacity=.14+.07*Math.sin(t*6)});
- lblT+=dt;if(lblT>.3){lblT=0;const vals=[s1,s2];sensorG.forEach((s,i)=>{const c=vals[i]>PILES[1].lim?'#f87171':vals[i]>PILES[0].lim?'#fbbf24':'#4ade80';drawLabel(s.lab,f1(vals[i])+'%',`S${i+1} · Micro-ondas · ${i?'Pré-empilh.':'Alimentação'}`,c)});
-  PILES.forEach(p=>{const r=Math.min(pileRadius(p),5.2);p.lab.position.set(p.cx,r*.75+2.2,p.cz);drawLabel(p.plab,f1(p.m+R(-.05,.05))+'%',`Sonda ${p.n} · pilha`,'#4ade80');drawLabel(p.lab,f1(p.m)+'%',`Pilha ${p.n} · ${Math.round(p.v)} m³`,p.m<=p.lim?p.col:'#f87171')})}
- uiT+=dt;if(uiT>.4){uiT=0;ui()}
- const w=innerWidth,h=innerHeight;if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
- renderer.render(scene,camera);
- if(++frames===3){$('boot').style.opacity=0;setTimeout(()=>$('boot').remove(),600)}}
-renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-for(let i=0;i<60;i++)step(.1);
-frame();
-window.__sim={PILES,lots,scene,camera,controls};
+const SIMURL=location.hostname==='localhost'?'http://localhost:8809/':'simulador/';
+P.sim=()=>`<div class="card" style="padding:0;overflow:hidden;height:calc(100vh - 170px);min-height:480px"><iframe src="${SIMURL}" style="border:0;width:100%;height:100%;display:block" allow="fullscreen"></iframe></div><div style="margin-top:8px"><a class="btn alt sm" href="${SIMURL}" target="_blank" rel="noopener" style="text-decoration:none">Abrir em tela cheia ↗</a></div>`;
+P.projeto=()=>{const sim=SIMURL;
+ const et=[['1','Identificação','Cada lote de minério recebe um código digital, uma espécie de identidade digital que o acompanha.'],['2','Monitoramento','Sensores industriais medem a umidade durante o transporte na correia.'],['3','Registro','As informações são armazenadas automaticamente no sistema, formando o histórico do lote.'],['4','Análise inteligente','Um programa analisa a umidade, as condições climáticas e o histórico do lote.'],['5','Direcionamento','O sistema indica a pilha mais adequada para receber o material, conforme critérios operacionais definidos.']];
+ const ben=['Empilhamento','Movimentação dos materiais','Escolha das pilhas','Transporte','Liberação dos produtos'];
+ return `<div class="card kpi dark" style="padding:26px"><h3>Projeto</h3><div style="font-size:26px;font-weight:700;letter-spacing:.02em">Rastreamento Inteligente da Umidade do Minério</div>
+ <div class="d" style="margin-top:8px;max-width:760px;font-size:14px;opacity:.9">Um sistema inteligente que acompanha o minério desde o momento em que passa pela correia transportadora até chegar à pilha de armazenamento, medindo a umidade de forma contínua, durante o próprio processo, sem depender de coleta manual de amostras.</div>
+ <div style="margin-top:16px"><a class="btn alt" href="${sim}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Abrir simulador 3D (HUMI-MAP) ↗</a></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Qual é a ideia?</h3><p style="margin:0 0 10px">Criar uma <b>identidade digital para cada lote</b> de minério, registrando suas condições de umidade e acompanhando as mudanças durante o transporte e o armazenamento.</p><p style="margin:0">Diferentemente de um sistema que apenas mede a umidade, ele também ajuda a <b>decidir onde cada lote deve ser armazenado</b>.</p></div>
+ <div class="card"><h3>Qual é o grande diferencial?</h3><p style="margin:0 0 10px">Não perder o acompanhamento da umidade <b>depois que o minério sai da correia</b>.</p><p style="margin:0">O sistema mantém o histórico digital de cada lote e pode estimar possíveis alterações de umidade enquanto o material está armazenado.</p></div></div>
+ <div class="card" style="margin-top:16px"><h3>Como funciona · 5 etapas</h3><div class="grid" style="grid-template-columns:repeat(5,1fr)">${et.map(e=>`<div style="border:1px solid var(--line);border-radius:10px;padding:14px;background:#f8fafc"><div style="width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px">${e[0]}</div><b style="color:var(--navy)">${e[1]}</b><div style="color:var(--gry);font-size:12.5px;margin-top:4px">${e[2]}</div></div>`).join('')}</div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>O que os operadores planejam melhor</h3>${ben.map(b=>`<div style="padding:8px 0;border-bottom:1px solid #f0f2f5">✓ ${b}</div>`).join('')}</div>
+ <div class="card"><h3>Onde medir</h3><p style="margin:0 0 10px">A medição é online e contínua em dois pontos:</p><div style="padding:8px 0;border-bottom:1px solid #f0f2f5"><b>Transportadores de correia</b> · sensores de micro-ondas sobre a carga (S1 na alimentação, S2 antes do empilhamento).</div><div style="padding:8px 0"><b>Pilhas de armazenamento</b> · sondas ao lado de cada pilha, com acompanhamento do histórico do lote.</div>
+ <p style="margin:12px 0 0;color:var(--gry);font-size:12.5px">Objetivo: fornecer dados confiáveis e atualizados sobre o teor de umidade para apoiar decisões nas etapas de manuseio, empilhamento e transporte.</p></div></div>`};
+P.painel=()=>{const u=avg(LOTES.map(l=>l.u)),cr=LOTES.filter(l=>cond(l.u)==='critico').length,at=LOTES.filter(l=>cond(l.u)==='atencao').length,ab=ALERTAS.filter(a=>!a.lido);
+ const daily=[...Array(14)].map((_,j)=>avg(LOTES.map(l=>l.h[j])));
+ return `<div class="grid g4"><div class="card kpi dark"><h3>Lotes cadastrados</h3><div class="n">${LOTES.length}</div><div class="d">${MINAS.length} minas · ${PILHAS.length} pilhas</div></div>
+ <div class="card kpi"><h3>Umidade média</h3><div class="n">${f1(u)}<small> %</small></div><div class="d">${pill(cond(u))} meta ≤ ${f1(LIM.at)}%</div></div>
+ <div class="card kpi"><h3>Lotes fora do normal</h3><div class="n">${cr+at}</div><div class="d">${cr} críticos · ${at} em atenção</div></div>
+ <div class="card kpi"><h3>Alertas abertos</h3><div class="n">${ab.length}</div><div class="d">${ab.filter(a=>a.pr==='alta').length} de prioridade alta</div></div></div>
+ <div class="grid g21" style="margin-top:16px"><div class="card"><h3>Umidade média dos lotes · últimas medições</h3>${line([{d:daily,c:'#13335f'}],{labels:labels14,step:2,min:6,max:10})}<div class="legend"><span style="--c:#a58f55">Atenção ${f1(LIM.at)}%</span><span style="--c:#8c3a3a">Crítico ${f1(LIM.cr)}%</span></div></div>
+ <div class="card"><h3>Alertas importantes</h3>${ab.filter(a=>a.pr!=='baixa').slice(0,5).map(a=>`<div class="alert ${a.pr}"><div class="b"><b>${a.tipo}</b><br><small>${a.desc}</small></div></div>`).join('')||'<small>Sem alertas.</small>'}<button class="btn alt sm" onclick="go('alertas')">Ver todos</button></div></div>
+ <div class="card" style="margin-top:16px"><h3>Situação por mina</h3><div class="tw"><table><tr><th>Mina</th><th>Lotes</th><th>Umidade média</th><th>Situação</th></tr>${MINAS.map(m=>{const L=LOTES.filter(l=>l.mina===m.id),x=avg(L.map(l=>l.u));return `<tr style="cursor:pointer" onclick="selMina='${m.id}';go('mina')"><td><b>${m.nome}</b><br><small style="color:var(--gry)">${m.loc}</small></td><td>${L.length}</td><td>${f1(x)}%</td><td>${pill(cond(x))}</td></tr>`}).join('')}</table></div></div>`};
+P.mina=()=>{const m=mina(selMina),L=LOTES.filter(l=>l.mina===m.id),PL=PILHAS.filter(p=>p.mina===m.id);
+ return `<div class="grid g3">${MINAS.map(x=>{const l=LOTES.filter(q=>q.mina===x.id),u=avg(l.map(q=>q.u));return `<div class="card mine ${x.id===selMina?'sel':''}" onclick="selMina='${x.id}';render()"><h4>${x.nome}</h4><div class="loc">${x.loc} · ${x.cod}</div><div class="st"><span><b>${l.length}</b>lotes</span><span><b>${PILHAS.filter(p=>p.mina===x.id).length}</b>pilhas</span><span><b>${f1(u)}%</b>umidade</span></div><div style="margin-top:10px">${pill(cond(u))}</div></div>`}).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3>${m.nome} · pilhas de armazenamento</h3><div class="grid g4">${PL.map(pileCard).join('')}</div></div>
+ <div class="card" style="margin-top:16px"><h3>${m.nome} · lotes</h3>${lotTable(L)}</div>`};
+function pileSvg(p){const u=pm(p),c=cond(u),col={normal:'#3b6f96',atencao:'#a58f55',critico:'#8c3a3a'}[c],fill=Math.min(1,lotesDe(p).reduce((s,l)=>s+l.ton,0)/1000/p.cap);const h=20+fill*52;
+ return `<svg viewBox="0 0 200 84"><rect x="0" y="76" width="200" height="8" fill="#e6e9ee"/><path d="M20 76 L100 ${76-h} L180 76Z" fill="${col}" opacity=".85"/><path d="M60 76 L100 ${76-h} L140 76Z" fill="#fff" opacity=".12"/></svg>`}
+function pileCard(p){const u=pm(p),L=lotesDe(p);return `<div class="pile" onclick="openPile('${p.cod}')">${pileSvg(p)}<div class="t"><b>${p.cod}</b>${pill(cond(u))}</div><small>${mina(p.mina).nome.replace('Mina ','')} · ${L.length} lotes · ${L.length?f1(u)+'%':'vazia'}</small></div>`}
+function lotTable(L){return `<div class="tw"><table><tr><th>Lote</th><th>Mina</th><th>Umidade</th><th>Entrada</th><th>Pilha</th><th>Situação</th></tr>${L.map(l=>`<tr style="cursor:pointer" onclick="selLote='${l.id}';go('umid')"><td><b>${l.id}</b></td><td>${mina(l.mina).nome.replace('Mina ','')}</td><td>${f1(l.u)}% ${pill(cond(l.u))}</td><td>${l.entrada.toLocaleDateString('pt-BR')}</td><td>${l.pilha}</td><td>${l.sit}</td></tr>`).join('')||'<tr><td colspan=6>Nenhum lote encontrado.</td></tr>'}</table></div>`}
+P.umid=()=>{const l=LOTES.find(x=>x.id===selLote),d=l.h,v=d[13]-d[10];const dist=['≤7','7–8','8–9','9–10','>10'].map((t,i)=>({l:t,v:LOTES.filter(q=>[q.u<=7,q.u>7&&q.u<=8,q.u>8&&q.u<=9,q.u>9&&q.u<=10,q.u>10][i]).length,c:['#3b6f96','#3b6f96','#a58f55','#8c3a3a','#8c3a3a'][i]}));
+ return `<div class="bar"><label>Lote: <select id="sl">${LOTES.map(x=>`<option ${x.id===selLote?'selected':''}>${x.id}</option>`).join('')}</select></label><span class="pill neutro">${mina(l.mina).nome}</span><span class="pill neutro">${l.pilha}</span></div>
+ <div class="grid g3"><div class="card kpi dark"><h3>Umidade atual</h3><div class="n">${f1(l.u)}<small> %</small></div><div class="d">${CL[cond(l.u)]}</div></div><div class="card kpi"><h3>Variação (3 medições)</h3><div class="n">${v>0?'+':''}${f1(v)}<small> p.p.</small></div><div class="d">${Math.abs(v)>.9?'Alteração significativa':'Estável'}</div></div><div class="card kpi"><h3>Mín. / Máx. (14 medições)</h3><div class="n">${f1(Math.min(...d))} – ${f1(Math.max(...d))}<small> %</small></div><div class="d">Média ${f1(avg(d))}%</div></div></div>
+ <div class="grid g21" style="margin-top:16px"><div class="card"><h3>Variação da umidade ao longo do tempo · ${l.id}</h3>${line([{d,c:'#13335f'}],{labels:labels14,step:2})}<div class="legend"><span style="--c:#13335f">Medição</span><span style="--c:#a58f55">Atenção ${f1(LIM.at)}%</span><span style="--c:#8c3a3a">Crítico ${f1(LIM.cr)}%</span></div></div>
+ <div class="card"><h3>Distribuição dos lotes por faixa (%)</h3>${bars(dist)}</div></div>
+ <div class="card" style="margin-top:16px"><h3>Histórico de medições</h3><div class="tw"><table><tr><th>Medição</th><th>Data</th><th>Umidade</th><th>Variação</th><th>Situação</th></tr>${d.map((x,i)=>[i,x]).reverse().slice(0,8).map(([i,x])=>`<tr><td>#${i+1}</td><td>${labels14[i]}</td><td>${f2(x)}%</td><td>${i?(x-d[i-1]>=0?'+':'')+f2(x-d[i-1]):'—'}</td><td>${pill(cond(x))}</td></tr>`).join('')}</table></div></div>`};
+P.lotes=()=>{let L=LOTES.filter(l=>(!fil.q||(l.id+l.pilha+mina(l.mina).nome).toLowerCase().includes(fil.q.toLowerCase()))&&(!fil.mina||l.mina===fil.mina)&&(!fil.cond||cond(l.u)===fil.cond)&&(!fil.sit||l.sit===fil.sit));
+ L=L.slice().sort((a,b)=>{const x=a[fil.sort],y=b[fil.sort];return (x>y?1:x<y?-1:0)*fil.dir});
+ const th=(k,t)=>`<th onclick="srt('${k}')">${t}${fil.sort===k?(fil.dir>0?' ▲':' ▼'):''}</th>`;
+ return `<div class="bar"><input id="q" placeholder="Pesquisar lote, mina ou pilha…" value="${fil.q}" style="min-width:260px"><select id="fm"><option value="">Todas as minas</option>${MINAS.map(m=>`<option value="${m.id}" ${fil.mina===m.id?'selected':''}>${m.nome}</option>`).join('')}</select>
+ <select id="fc"><option value="">Toda condição</option>${Object.entries(CL).map(([k,v])=>`<option value="${k}" ${fil.cond===k?'selected':''}>${v}</option>`).join('')}</select>
+ <select id="fs"><option value="">Toda situação</option>${['Armazenado','Em transporte','Aguardando nova medição','Liberado para embarque'].map(s=>`<option ${fil.sit===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn alt" onclick="fil={q:'',mina:'',cond:'',sit:'',sort:'u',dir:-1};render()">Limpar</button><button class="btn" onclick="csv()">Exportar CSV</button><span style="color:var(--gry)">${L.length} de ${LOTES.length} lotes</span></div>
+ <div class="card"><div class="tw"><table><tr>${th('id','Lote')}${th('mina','Mina de origem')}${th('u','Umidade')}${th('entrada','Data de entrada')}${th('pilha','Pilha')}${th('sit','Situação atual')}<th>Toneladas</th></tr>${L.map(l=>`<tr style="cursor:pointer" onclick="selLote='${l.id}';go('umid')"><td><b>${l.id}</b></td><td>${mina(l.mina).nome}</td><td>${f1(l.u)}% ${pill(cond(l.u))}</td><td>${l.entrada.toLocaleDateString('pt-BR')}</td><td>${l.pilha}</td><td>${l.sit}</td><td>${l.ton.toLocaleString('pt-BR')} t</td></tr>`).join('')||'<tr><td colspan=7>Nenhum lote encontrado.</td></tr>'}</table></div></div>`};
+P.pilhas=()=>`<div class="bar"><span class="legend" style="margin:0">${pill('normal')} ${pill('atencao')} ${pill('critico')}</span><span style="color:var(--gry)">Clique em uma pilha para ver os lotes armazenados.</span></div>
+ ${MINAS.map(m=>`<div class="card" style="margin-bottom:16px"><h3>${m.nome} · ${m.loc}</h3><div class="grid g4">${PILHAS.filter(p=>p.mina===m.id).map(pileCard).join('')}</div></div>`).join('')}`;
+P.ia=()=>{const t=+(window.IA?.t??27),h=+(window.IA?.h??68),w=window.IA?.w??'Chuva fraca',l=LOTES.find(x=>x.id===selLote),wf={'Céu limpo':-.12,'Parcialmente nublado':0,'Chuva fraca':.18,'Chuva forte':.45}[w];
+ const base=l.u,trend=(l.h[13]-l.h[9])/4,drift=wf+(h-60)*.008-(t-22)*.02;const fc=[],band=[];let v=base;for(let i=1;i<=10;i++){v+=trend*.35+drift*.28;fc.push(+v.toFixed(2));band.push([v-.15*i**.7,v+.15*i**.7])}
+ const fin=fc[9],dlt=fin-base;
+ return `<div class="bar"><span class="sim">PREVISÃO SIMULADA · não representa medição real</span></div><div class="grid g21"><div class="card"><h3>Estimativa da umidade · ${l.id} · próximos 10 dias</h3>${line([{d:l.h,c:'#13335f'},{d:[l.h[13],...fc],c:'#6b7686',dash:true,off:13}],{labels:labels14,step:2,band:[[base,base],...band],bandOff:13,w:700})}
+ <div class="legend"><span style="--c:#13335f">Histórico</span><span style="--c:#6b7686">Estimativa simulada</span><span>Faixa sombreada = incerteza</span></div>
+ <div class="grid g3" style="margin-top:14px"><div class="card kpi"><h3>Hoje</h3><div class="n">${f1(base)}<small>%</small></div></div><div class="card kpi"><h3>Em 10 dias</h3><div class="n">${f1(fin)}<small>%</small></div><div class="d">${dlt>=0?'+':''}${f1(dlt)} p.p.</div></div><div class="card kpi"><h3>Situação prevista</h3><div class="n" style="font-size:20px;padding-top:8px">${pill(cond(fin))}</div></div></div></div>
+ <div class="card"><h3>Dados ambientais (simulados)</h3><label style="color:var(--gry);font-size:13px">Lote<br><select id="il" style="width:100%">${LOTES.map(x=>`<option ${x.id===selLote?'selected':''}>${x.id}</option>`).join('')}</select></label>
+ <div class="slider"><label>Temperatura</label><input type="range" id="it" min="8" max="40" value="${t}"><output>${t} °C</output></div>
+ <div class="slider"><label>Umidade do ar</label><input type="range" id="ih" min="20" max="100" value="${h}"><output>${h} %</output></div>
+ <label style="color:var(--gry);font-size:13px">Condição climática<br><select id="iw" style="width:100%">${Object.keys({'Céu limpo':1,'Parcialmente nublado':1,'Chuva fraca':1,'Chuva forte':1}).map(x=>`<option ${x===w?'selected':''}>${x}</option>`).join('')}</select></label>
+ <h3 style="margin-top:18px">Leitura do modelo</h3><div style="font-size:13px;color:var(--ink)">${dlt>.25?'Tendência de <b>aumento</b> de umidade: o clima úmido e o histórico recente favorecem a retenção de água. Considerar cobertura, drenagem ou priorizar a liberação deste lote.':dlt<-.25?'Tendência de <b>redução</b> de umidade: clima favorável à secagem natural do material.':'Tendência <b>estável</b> nas condições informadas.'}</div>
+ <p style="font-size:12px;color:var(--gry)">Modelo ilustrativo baseado em tendência do histórico e fatores ambientais simples. Não utiliza dados reais.</p></div></div>`};
+P.alertas=()=>{const pr=window.AF||'';const L=ALERTAS.filter(a=>!pr||a.pr===pr);const grp=[['alta','Prioridade alta'],['media','Prioridade média'],['baixa','Prioridade baixa']];
+ return `<div class="bar"><select id="ap"><option value="">Todas as prioridades</option>${grp.map(([k,v])=>`<option value="${k}" ${pr===k?'selected':''}>${v}</option>`).join('')}</select><button class="btn alt" onclick="ALERTAS.forEach(a=>a.lido=true);render()">Marcar todos como lidos</button><span style="color:var(--gry)">${ALERTAS.filter(a=>!a.lido).length} abertos</span></div>
+ ${grp.map(([k,t])=>{const x=L.filter(a=>a.pr===k);if(!x.length)return'';return `<div class="card" style="margin-bottom:16px"><h3>${t} · ${x.length}</h3>${x.map(a=>`<div class="alert ${k} ${a.lido?'done':''}"><div class="b"><b>${a.tipo}</b> <small>· ${a.ref}</small><br><small>${a.desc} · ${a.hora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div><button class="btn alt sm" onclick="ALERTAS.find(z=>z.id==${a.id}).lido=!ALERTAS.find(z=>z.id==${a.id}).lido;render()">${a.lido?'Reabrir':'Marcar lido'}</button></div>`).join('')}</div>`}).join('')}`};
+// ===== ações =====
+function openPile(c){const p=PILHAS.find(x=>x.cod===c),L=lotesDe(p);const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(7,9,13,.6);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px';
+ d.innerHTML=`<div class="card" style="max-width:640px;width:100%;max-height:80vh;overflow:auto"><h3>Pilha ${c} · ${mina(p.mina).nome}</h3>${pileSvg(p)}<p>Umidade média: <b>${L.length?f1(pm(p))+'%':'—'}</b> ${L.length?pill(cond(pm(p))):''} · Capacidade ${p.cap} kt</p>${lotTable(L)}<div style="margin-top:12px"><button class="btn" id="cl">Fechar</button></div></div>`;
+ d.onclick=e=>{if(e.target===d||e.target.id==='cl')d.remove()};document.body.append(d)}
+function srt(k){fil.dir=fil.sort===k?-fil.dir:1;fil.sort=k;render()}
+function csv(){const r=['Lote;Mina;Umidade;Entrada;Pilha;Situacao',...LOTES.map(l=>[l.id,mina(l.mina).nome,f1(l.u),l.entrada.toLocaleDateString('pt-BR'),l.pilha,l.sit].join(';'))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r],{type:'text/csv'}));a.download='melius-lotes.csv';a.click()}
+function go(p){cur=p;render();$('main').scrollTop=0;$('#aside').classList.remove('open')}
+function render(){const T={painel:['Painel principal','Resumo do monitoramento · MELIUS'],projeto:['O projeto','Rastreamento Inteligente da Umidade do Minério'],sim:['Simulador 3D','Correia, empilhadeira, pilhas e sensores de umidade'],mina:['Complexo Mariana – Vale','Minas, lotes e pilhas de armazenamento'],umid:['Monitoramento de umidade','Acompanhamento e histórico por lote'],lotes:['Rastreamento de lotes','Pesquisa, filtros e situação atual'],pilhas:['Mapa das pilhas de armazenamento','Condição visual de cada pilha'],ia:['Análise inteligente','Estimativas simuladas a partir de dados ambientais e históricos'],alertas:['Alertas','Notificações por prioridade']}[cur];
+ $('#title').textContent=T[0];$('#sub').textContent=T[1];
+ $('#nav').innerHTML=PAGES.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ico[k]}</svg>${t}${k==='alertas'?`<span class="badge">${ALERTAS.filter(a=>!a.lido).length}</span>`:''}</button>`).join('');
+ const sy=$('main').scrollTop;$('#page').innerHTML=P[cur]();$('main').scrollTop=sy;bind()}
+function bind(){const b=(id,fn)=>{const e=$('#'+id);if(e)e.onchange=e.oninput=fn};
+ b('sl',e=>{selLote=e.target.value;render()});b('il',e=>{selLote=e.target.value;render()});
+ const q=$('#q');if(q){q.oninput=e=>{fil.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}}
+ b('fm',e=>{fil.mina=e.target.value;render()});b('fc',e=>{fil.cond=e.target.value;render()});b('fs',e=>{fil.sit=e.target.value;render()});b('ap',e=>{window.AF=e.target.value;render()});
+ ['it','ih'].forEach(id=>b(id,e=>{window.IA=Object.assign({t:27,h:68,w:'Chuva fraca'},window.IA||{});window.IA[id==='it'?'t':'h']=e.target.value;render();const n=$('#'+id);n&&n.focus()}));
+ b('iw',e=>{window.IA=Object.assign({t:27,h:68,w:'Chuva fraca'},window.IA||{});window.IA.w=e.target.value;render()})}
+$('#mb').onclick=()=>$('#aside').classList.toggle('open');
+// simulação viva
+setInterval(()=>{$('#clock').textContent=new Date().toLocaleString('pt-BR')},1000);
+setInterval(()=>{const l=pick(LOTES),old=cond(l.u);l.h.push(+clamp(l.u+R(-.25,.3)).toFixed(2));l.h.shift();l.u=l.h[13];if(cond(l.u)!==old&&cond(l.u)!=='normal')mkAlert(l.u>LIM.cr?'Umidade acima do limite':'Alteração significativa',l.u>LIM.cr?'alta':'media',`${l.id} passou para ${f1(l.u)}% (${CL[cond(l.u)].toLowerCase()}).`,l.id);
+ if(cur!=='sim'&&(!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName)))render();else{const n=document.querySelector('.badge');if(n)n.textContent=ALERTAS.filter(a=>!a.lido).length}},5000);
+function clamp(x){return Math.max(4.5,Math.min(13,x))}
+render();
 </script></body></html>
